@@ -8,7 +8,7 @@ Tested with Python 3.15.2, SymPy 1.14.0, NumPy 2.5.4, SciPy 1.18.1 and Matplotli
 
 ## Lean
 
-The [`lean/`](lean) folder machine-checks the core inequalities and algebraic facts used in the paper with Lean 4 and Mathlib v4.37.0. It does not formalize the full theorem. See [`lean/STATEMENTS.md`](lean/STATEMENTS.md) for the exact scope, including what is not formalized. To check, run `lake exe cache get` and then `lake build` inside `lean/`.
+The [`lean/`](lean) folder checks 277 statements from the paper with Lean 4 and Mathlib v4.37.0, using only the standard axioms. It covers the trace and skew estimates, the Stokes identity and the area argument of Theorem 1(1), the remainder estimates of Proposition 3, and the periodic orbit of Theorem 1(2) with its attraction inside the invariant plane. Theorem 1(1) is proved under one stated hypothesis that Mathlib does not yet provide: smooth globally Lipschitz vector fields have global flows that are twice continuously differentiable in time and initial point. Attraction off the invariant plane and Theorem 1(3) are not fully formalized. See [`lean/STATEMENTS.md`](lean/STATEMENTS.md) for the exact scope. To check, run `lake exe cache get` and then `lake build` inside `lean/`.
 
 ## License
 
