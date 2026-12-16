@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\trans}{^{\top}}
+\newcommand{\K}{K_*}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\hypersetup{pdfauthor={Bao Long Huynh},pdftitle={The Sharp Condition-Number Threshold for Periodic Orbits in Per-Sample Clipped Gradient Flow},pdfcreator={},pdfproducer={}}
+\setlength{\emergencystretch}{1.2em}
+\title{\Large\bfseries The Sharp Condition-Number Threshold for Periodic Orbits\\ in Per-Sample Clipped Gradient Flow}
+\author{Bao Long Huynh}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine when a finite average of individually clipped gradients of strongly convex losses can have a nonconstant periodic trajectory. The exact worst-case threshold for the largest individual Hessian condition number is $K_*=5+4\sqrt2$. At or below this value a coupled trace and circulation bound rules out periodic orbits, including at the nonsmooth clipping boundary. In dimensions one and two the exclusion holds at every finite condition number. In dimension at least three, for every bound strictly above $K_*$, eight equally weighted quadratic losses below the bound produce a hyperbolic attracting periodic orbit. Their mean minimizer remains a zero of the clipped field. Adding two losses makes the mean Hessian a scalar multiple of the identity while preserving the strict individual bound and an attracting orbit.
+\end{abstract}
+
+\section{Introduction}
+
+A common way to bound the influence of a training example is to shorten its gradient before averaging. Clipping the mean gradient would leave its direction intact. Clipping individual gradients changes their relative weights. Even if the resulting average still vanishes at the true minimizer, the dynamics away from that point can change qualitatively.
+
+Consider a closed trajectory. Its velocity gives a nonzero circulation of the clipped field around the trajectory. The same field transports any surface spanning the trajectory. The key estimate bounds the squared circulation by a constant times the rate of decrease of the squared area. It gives a contradiction even at the boundary where a strictly positive lower bound on area contraction disappears. To show sharpness we construct a symmetric family in which a small shear creates rotation, weak radial expansion and a stabilizing cubic term.
+
+\subsection{Setup}
+Let $f_1, \dots, f_m : \R^d \to \R$ be $C^2$ globally strongly convex functions, let $p_1, \dots, p_m > 0$ satisfy $\sum_{i=1}^m p_i = 1$, and fix a common Euclidean clipping threshold $c > 0$. Consider the autonomous clipped gradient flow
+\begin{equation}\label{eq:flow}
+  \dot{x} = -G(x), \qquad
+  G(x) = \sum_{i=1}^m p_i\, C_c\big(\nabla f_i(x)\big), \qquad
+  C_c(g) = \frac{c\,g}{\max(c, \norm{g})},
+\end{equation}
+with $C_c(0) = 0$. Write $H_i(x) = \nabla^2 f_i(x)$ and define the worst individual Hessian condition number
+\[
+  K = \sup_{1 \le i \le m,\, x \in \R^d} \frac{\lambda_{\max}(H_i(x))}{\lambda_{\min}(H_i(x))}.
+\]
+Local Lipschitz continuity and boundedness of $C_c$ guarantee unique global solutions of~\eqref{eq:flow}.
+
+
+Here $\norm{\cdot}$ is Euclidean, $\kappa(H)=\lambda_{\max}(H)/\lambda_{\min}(H)$ for positive definite $H$, and a periodic orbit always means a nonconstant one. The bound $K$ permits the curvature scales of different losses to differ.
+\subsection{Main theorem}
+\begin{theorem}[Sharp condition-number threshold]\label{thm:main}
+Set $\K = 5 + 4\sqrt{2}\approx 10.657$.
+\begin{enumerate}
+  \item \emph{(Non-existence through equality.)} In any dimension $d \ge 3$, if $K \le \K$, then~\eqref{eq:flow} admits no nonconstant periodic solution. In dimensions $d \le 2$, no nonconstant periodic solution exists for any finite $K$.
+  \item \emph{(Sharpness via hyperbolic attracting orbits.)} For every dimension $d \ge 3$, every $B > \K$, and every $c > 0$, there exist eight equally weighted strongly convex quadratic losses on $\R^d$ with individual condition numbers strictly below $B$ whose clipped flow~\eqref{eq:flow} admits a hyperbolic attracting periodic orbit, while the minimizer of the mean loss remains an unbiased equilibrium of~\eqref{eq:flow}.
+  \item \emph{(Mean isotropy does not suffice.)} For every $d \ge 3$, $B > \K$, and $c > 0$, there exists a ten-loss equally weighted strongly convex quadratic instance with mean Hessian equal to a scalar multiple of the identity, individual condition numbers strictly below $B$, and a hyperbolic attracting periodic orbit. In particular, if $\bar H$ denotes the mean Hessian in part~(2), the two additional Hessians can both be taken equal to $B_{\rm bal}=5\lambda I-4\bar H$ with $\kappa(B_{\rm bal})<B$ for sufficiently large $\lambda$.
+\end{enumerate}
+\end{theorem}
+
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{rotation.pdf}
+  \caption{Two trajectories with the same starting points under ordinary mean descent (A) and per-sample clipping (B). The individual condition number $\kappa=64$ was chosen for visibility. Shading indicates the radial scale $0.01$ to $0.04$. Panel C shows the lower bound $\Delta$ of Lemma~\ref{lem:plane}. Its sign change gives the candidate threshold. The proof of sharpness uses a separate family approaching the threshold.}
+  \label{fig:overview}
+\end{figure}
+
+\paragraph{Illustration.}
+For reproducibility, panels A and B use the eight symmetries of Section~\ref{sec:construction} with seed $u=(15,0,8)\trans/17$ and $H=I+63vv\trans/\norm v^2$, $v=(4,2,7)\trans$, at cap $1/4$ in panel B. The initial horizontal coordinates are $(0.012,0.003)$ and $(-0.035,-0.017)$ with third coordinate zero. The horizontal mean Hessian is scalar. The curves are numerical illustrations, independent of the existence argument.
+
+\subsection{Relation to earlier work}
+Bias at a clipped stationary point is a central issue in stochastic clipping \cite[Theorems~3.1--3.2]{koloskova2023}. The construction here preserves a common zero. Boudou et al.\ \cite[Theorem~4, p.~8]{boudou2026} exhibit one-step outward motion for non-affine aggregation. A trajectory can move outward and still converge to another equilibrium. A periodic orbit requires a return mechanism.
+
+Normalized gradient sums also occur in voting dynamics. De Trenqualye \cite[\S6.1, Fig.~6]{detrenqualye1998} gives closed trajectories for utilities outside the strongly concave class. Benjamin et al.\ \cite[pp.~34--37]{benjamin2015} investigate multiplicity and cycles numerically. These antecedents motivate asking which curvature constraint precludes recurrence for individually strongly convex losses.
+
+The strict area-contraction method is classical \cite[Proposition~2.2 and Theorem~3.3]{limuldowney1993}. The scalar estimate is related to bounds on the symmetric part of a product of positive operators \cite[p.~17]{zhu}. We retain a nonnegative term that couples the trace estimate to the skew part and pass to nonsmooth clipping by ambient mollification. Theorem~\ref{thm:main} is about a continuous-time mean field. It makes no frequency claim about cycling in stochastic training.
+
+\section{Non-Existence of Periodic Orbits for \texorpdfstring{$K \le 5 + 4\sqrt{2}$}{K <= 5 + 4 sqrt(2)}}
+
+\subsection{A coupled two-plane trace and skew inequality}
+
+Fix a single sample $i$ at a point $x$ of strict clipping ($\norm{\nabla f_i(x)} > c$). Write $H = H_i(x)$, $m = \lambda_{\min}(H)$, $M = \lambda_{\max}(H)$, $k = M/m$, $u = \nabla f_i(x)/\norm{\nabla f_i(x)}$, and $\alpha = c/\norm{\nabla f_i(x)}$. Differentiating $C_c \circ \nabla f_i$ yields
+\[
+  J = \alpha Q H, \qquad Q = I - u u\trans.
+\]
+For any two-dimensional subspace $P \subset \R^d$ with orthonormal basis $\{e, v\}$, define its trace and skew on $P$ by
+\[
+  T_P(J) = e\trans J e + v\trans J v, \qquad W_P(J) = e\trans J v - v\trans J e.
+\]
+Both $T_P(J)$ and $W_P(J)^2$ are independent of the choice of orthonormal basis of $P$, so we may adapt $\{e, v\}$ to each sample, with orientation fixed, by choosing $v \perp u$.
+
+\begin{lemma}[Pointwise trace--skew bound]\label{lem:plane}
+With the notation above and $\Delta(k) = 1 - \frac{(k-1)^2}{8(k+1)}$,
+\begin{equation}\label{eq:pointwise}
+  T_P(J) \ge \alpha\, v\trans(H - mI)v + \alpha m\,\Delta(k), \qquad
+  W_P(J)^2 \le \alpha^2(M - m)\, v\trans(H - mI)v.
+\end{equation}
+In dimension $d = 2$, $\Delta(k)$ may be replaced by $1$. For $k \ge 1$, $\Delta(k) \ge 0$ if and only if $k \le \K = 5 + 4\sqrt{2}$.
+\end{lemma}
+
+\begin{proof}
+Set $w = \norm{Qe} \in [0, 1]$, so that $e\trans Qe = w^2$. Write the midpoint decomposition $H = \frac{M+m}{2} I + E$ with $\norm{E}_{\mathrm{op}} \le \frac{M-m}{2}$. Since $v \perp u$, we have $Qv = v$, and therefore
+\begin{align*}
+  \frac{T_P(J)}{\alpha}
+  &= v\trans H v + (Qe)\trans H e \\
+  &= v\trans(H - mI)v + m + \frac{M+m}{2}\,e\trans Qe + (Qe)\trans E e \\
+  &\ge v\trans(H - mI)v + m\left(1 + \frac{k+1}{2}w^2 - \frac{k-1}{2}w\right) \\
+  &\ge v\trans(H - mI)v + m\,\Delta(k),
+\end{align*}
+where the quadratic in $w$ attains its minimum at $w = \frac{k-1}{2(k+1)} \in [0, \frac{1}{2})$. Solving $\Delta(k) = 0$ for $k \ge 1$ gives $k^2 - 10k - 7 = 0$, whose unique root above $1$ is $\K = 5 + 4\sqrt{2}$. When $d = 2$, $u$ lies in $P$ and $v \perp u$ forces $e = \pm u$, hence $w = 0$ and $T_P(J)/\alpha = v\trans H v \ge v\trans(H-mI)v + m$.
+
+For the skew bound, symmetry of $H$ and $u\trans v = 0$ give
+\[
+  W_P(J) = \alpha\big(e\trans (I - u u\trans) H v - v\trans H e\big)
+         = -\alpha (e\trans u)\, u\trans(H - mI)v.
+\]
+Since $|e\trans u| \le 1$, $\norm{u} = 1$, and $(H - mI)^2 \preceq (M - m)(H - mI)$, Cauchy--Schwarz yields
+\[
+  W_P(J)^2 \le \alpha^2 \norm{(H - mI)v}^2 \le \alpha^2 (M - m)\, v\trans(H - mI)v. \qedhere
+\]
+\end{proof}
+
+By Lemma~\ref{lem:plane}, under the descent flow $-G$, a small surface element in plane $P$ shrinks in area at relative rate $T_P(DG)$, while its circulation per unit area is $|W_P(DG)|$. Whenever $K \le \K$, any vanishing of the area-contraction rate forces the in-plane curl to vanish as well.
+
+\subsection{Transporting a mollified disk across the clipping seam}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+For $d = 1$, uniqueness of solutions to an autonomous locally Lipschitz ODE rules out nonconstant periodic orbits. Now let $d \ge 2$ and suppose $\gamma$ is a nonconstant periodic solution of~\eqref{eq:flow} with period $P_0 > 0$.
+
+Choose a closed ball $B \subset \R^d$ containing $\gamma$ on whose boundary $-G$ points strictly inward. This is possible because global strong convexity $m_i > 0$ gives $x\trans \nabla f_i(x) \ge m_i \norm{x}^2 - \norm{x}\,\norm{\nabla f_i(0)}$ for each $i$, and clipping multiplies each gradient by a positive scalar. On a slightly larger ball $B' \supset B$, choose $L > 0$ larger than all individual Hessian operator norms $\norm{H_i(x)}_{\mathrm{op}}$ and larger than the Lipschitz constant of $G$.
+
+If $K \le \K$ (or for any finite $K$ when $d = 2$), Lemma~\ref{lem:plane} implies $W_P(J_i)^2 \le L\,T_P(J_i)$ at every point of strict clipping ($\alpha_i \le 1$). At an unclipped point, $J_i = H_i$ is symmetric, so $W_P(J_i) = 0$ and $T_P(J_i) > 0$. The clipping seam $\norm{\nabla f_i(x)} = c$ has ambient Lebesgue measure zero because its gradient $H_i(x)u$ is nonzero. Since $T_P$ and $W_P$ are linear in the derivative and $z \mapsto z^2$ is convex, Jensen's inequality over the weights $p_i$ yields
+\begin{equation}\label{eq:global-skew}
+  W_P(DG(x))^2 \le L\,T_P(DG(x)) \qquad \text{simultaneously for all 2-planes } P, \text{ for a.e. } x \in B'.
+\end{equation}
+
+To avoid restricting an almost-everywhere inequality directly to a surface that might intersect a clipping seam, convolve $G$ with a nonnegative smooth unit-mass mollifier of small radius $\epsilon > 0$, obtaining $G_\epsilon$. On $B$, $G_\epsilon \to G$ uniformly, $-G_\epsilon$ remains strictly inward on $\partial B$, and because the weak derivative of a locally Lipschitz function coincides with its a.e. derivative, Jensen's inequality preserves~\eqref{eq:global-skew} \emph{everywhere} on $B$ for $G_\epsilon$:
+\[
+  W_P(DG_\epsilon(x))^2 \le L\,T_P(DG_\epsilon(x)) \qquad \forall x \in B,\; \forall P.
+\]
+
+Fix a base point $x_0 \in B$ and form the cone $X(s, t) = (1 - s)x_0 + s\gamma(t)$ for $(s, t) \in [0, 1] \times [0, P_0]$. Transport $X$ by the smooth flow $\Phi_\tau^\epsilon$ of $-G_\epsilon$, and write $A_\epsilon(\tau)$ for the resulting surface area (counted with multiplicity) and $I_\epsilon(\tau) = \oint_{\partial(\Phi_\tau^\epsilon(X))} G_\epsilon \cdot dx$ for the boundary circulation. Differentiating the tangent Gram determinant, applying Stokes' theorem on the parameter rectangle (the two side edges cancel, and rank-deficient points remain rank-deficient), and using Cauchy--Schwarz together with~\eqref{eq:global-skew} for $G_\epsilon$ gives
+\[
+  A_\epsilon'(\tau) = -\int T(DG_\epsilon)\,dA, \qquad
+  I_\epsilon(\tau)^2 \le A_\epsilon(\tau)\int W(DG_\epsilon)^2\,dA \le -L\,A_\epsilon(\tau) A_\epsilon'(\tau).
+\]
+Here the tangent plane is used at regular points, with the orientation induced by the parameter rectangle. To see the first identity, let $Y$ have the two transported tangents as columns and $D=DG_\epsilon$. Then $\dot Y=-DY$. At rank two,
+\[
+ \partial_\tau\log\sqrt{\det(Y\trans Y)}
+ =-\operatorname{tr}\big(Y(Y\trans Y)^{-1}Y\trans D\big).
+\]
+The matrix preceding $D$ is the orthogonal projection onto the tangent plane. At lower rank both the area density and the pulled-back two-form vanish. The flow derivative is invertible, so rank is constant along each transported parameter point. The area derivative is bounded in absolute value by $2L$ times the density. This gives differentiation under the integral on each finite time interval. The cone and transported maps are $C^1$, which suffices for Stokes by $C^1$ approximation. Orient the rectangle so its noncollapsed edge traverses $\gamma$ in the given direction.
+
+Integrating over $\tau \in [0, S]$ yields, for every $S > 0$,
+\begin{equation}\label{eq:energy-bound}
+  \int_0^S I_\epsilon(\tau)^2\,d\tau \le \frac{L}{2}\,A_\epsilon(0)^2 = \frac{L}{2}\,A(0)^2.
+\end{equation}
+On any fixed interval $[0, S]$, Gr\"onwall's inequality implies that the transported boundary curve $\Phi_\tau^\epsilon(\gamma(t))$ converges uniformly to $\gamma(t + \tau)$ as $\epsilon \downarrow 0$, with arclengths uniformly bounded by $e^{LS}$ times the length of $\gamma$. Replacing the integrand by $G(\gamma(t+\tau))$ via uniform convergence and integrating by parts against this Lipschitz function of $t$ shows that
+\[
+  \lim_{\epsilon \downarrow 0} I_\epsilon(\tau)
+  = \int_0^{P_0} G(\gamma(t+\tau))\trans \dot{\gamma}(t+\tau)\,dt
+  = -\int_0^{P_0} \norm{\dot{\gamma}(t)}^2\,dt =: I.
+\]
+Indeed, for $z_\epsilon(t)=\Phi_\tau^\epsilon(\gamma(t))$ and $z(t)=\gamma(t+\tau)$ the remaining difference after replacing the integrand is
+$\int G(z)\trans (z_\epsilon-z)'\,dt=-\int [(G(z))']\trans(z_\epsilon-z)\,dt$.
+The endpoint terms cancel by periodicity and the derivative is bounded almost everywhere by $L\norm{\dot z}$. The convergence is uniform for $0\le\tau\le S$.
+Passing to the limit $\epsilon \downarrow 0$ in~\eqref{eq:energy-bound} yields $S I^2 \le \frac{L}{2} A(0)^2$ for every $S > 0$, forcing $I = 0$ and contradicting that $\gamma$ is nonconstant.
+\end{proof}
+
+\section{Sharpness with eight quadratics above \texorpdfstring{$\K$}{K*}}\label{sec:construction}
+
+We now prove parts (2) and (3) of Theorem~\ref{thm:main} by an explicit eight-quadratic construction in $\R^3$ with an effective perturbation threshold.
+
+\subsection{Symmetric construction and linearization}
+
+Set
+\[
+  a = \sqrt{2 + 2\sqrt{2}}, \qquad D = a^2 + 1, \qquad
+  u = \frac{(a, 0, 1)\trans}{\sqrt{D}}, \qquad
+  H_\eta = \begin{pmatrix}
+    a^2 - 1 & \eta & 2a \\
+    \eta & 1 - \eta^2 & 0 \\
+    2a & 0 & a^2 + 3
+  \end{pmatrix},
+\]
+with small parameter $\eta > 0$. At $\eta = 0$, the $(1, 3)$ block of $H_0 - I$ has determinant $0$ and trace $a^2 - 2 + a^2 + 2 = 2a^2 = 4 + 4\sqrt{2} = \K - 1$, so the eigenvalues of $H_0$ are $1, 1, \K$. For $\eta > 0$, restricting to the $(1,3)$ block gives $\lambda_{\max}(H_\eta) \ge \K$, while $\lambda_{\min}(H_\eta) \le 1 - \eta^2$. Since $\norm{H_\eta - H_0}_{\mathrm{op}} \le \eta + \eta^2$, for all sufficiently small $\eta > 0$,
+\begin{equation}\label{eq:cond-bound}
+  \K < \kappa(H_\eta) \le \frac{\K + \eta + \eta^2}{1 - \eta - \eta^2} \longrightarrow \K \qquad (\eta \downarrow 0).
+\end{equation}
+
+Let $R$ denote the counterclockwise quarter turn about the $x_3$-axis and $S = \operatorname{diag}(1, 1, -1)$. Form the eight orthogonal symmetries $U = R^j S^k$ ($0 \le j < 4$, $0 \le k < 2$) and define eight equally weighted quadratic losses
+\[
+  f_U(x) = (Uu)\trans x + \frac{1}{2} x\trans (U H_\eta U\trans) x.
+\]
+At $x = 0$, every gradient has unit norm and $\sum_U Uu = 0$, so $x = 0$ is both the minimizer of the mean loss and an unbiased equilibrium of~\eqref{eq:flow}. Choose $c = 1/2$ and double the vector field so that near $0$ (where all gradients remain strictly saturated) the flow is $\dot{x} = F_\eta(x) = -\frac{1}{8}\sum_U g_U(x)/\norm{g_U(x)}$.
+
+By reindexing the sum, $F_\eta(Vx) = V F_\eta(x)$ for every $V$ in the symmetry group. Reflection $S$ makes the horizontal plane $\{x_3 = 0\}$ invariant, and the half-turn $R^2$ makes $F_\eta$ odd on $\{x_3 = 0\}$. Direct evaluation gives the horizontal block of $(I - u u\trans) H_\eta$ as $\bigl(\begin{smallmatrix}-1 & \eta/D \\ \eta & 1 - \eta^2\end{smallmatrix}\bigr)$. Averaging its four rotated copies and reversing sign for descent yields
+\begin{equation}\label{eq:lin}
+  DF_\eta(0)\big|_{xy} = \frac{\eta^2}{2} I_2 - \omega \eta \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad \omega = \frac{a^2}{2D} = \sqrt{2} - 1.
+\end{equation}
+Thus the off-diagonal shear produces clockwise rotation at order $\eta$, while the diagonal term produces outward radial expansion at order $\eta^2$.
+
+\subsection{Cubic stabilization and invariant annulus}
+
+Let $p = (X, Y, 0)\trans$ be a unit vector in the horizontal plane. At $\eta = 0$, the radial component of the unrotated unit descent $-g_I(rp)/\norm{g_I(rp)}$ is
+\[
+  -\frac{a X/\sqrt{D} + r\big((a^2 - 1)X^2 + Y^2\big)}{\sqrt{1 + 2a\sqrt{D}\,Xr + (D^2 X^2 + Y^2)r^2}}.
+\]
+Expanding $(1+z)^{-1/2} = 1 - \frac{1}{2}z + \frac{3}{8}z^2 - \frac{5}{16}z^3 + O(z^4)$ yields the $r^3$-coefficient $-\frac{1}{2}\big[DX^4 + (2a^4 + 3a^2)X^2 Y^2 - Y^4\big]$. For example, writing the numerator before negation as $b_0+b_1r$ and the squared denominator as $1+2dr+fr^2$, the coefficient is
+$-\{b_0(3df-5d^3)+b_1(3d^2-f)\}/2$.
+Averaging over the four quarter turns (which exchange $X^2$ and $Y^2$) yields $-C(p)$ with
+\begin{equation}\label{eq:cubic}
+  C(p) = \frac{a^2}{4}\big(1 + 4D X^2 Y^2\big) > 0.
+\end{equation}
+
+Let $\theta$ increase clockwise in the horizontal plane. By oddness and analyticity near $0$, uniformly over unit directions $p$,
+\[
+  \frac{\dot{r}}{r} = \frac{\eta^2}{2} - C(p) r^2 + O(\eta r^2 + r^4), \qquad
+  \dot{\theta} = \omega\eta + O(r^2),
+\]
+with the same remainder orders after applying $r\partial_r$. Setting $r = \eta s$ on the scaled annulus $\mathcal{A}_\eta = \{r = \eta s : \frac{1}{5} \le s \le 1\}$ gives
+\begin{equation}\label{eq:annulus}
+  \frac{\dot{r}}{r\eta^2} = \frac{1}{2} - C(p)s^2 + O(\eta), \qquad
+  \frac{\dot{\theta}}{\eta} = \omega + O(\eta).
+\end{equation}
+Since $\frac{a^2}{4} \le C(p) \le \frac{a^2(1+D)}{4}$, the leading radial drift is strictly positive at $s = 1/5$ (at least $\frac{17}{50} - \frac{3\sqrt{2}}{25} > 0.17$) and strictly negative at $s = 1$ (at most $-\frac{\sqrt{2}}{2} < -0.70$).
+
+\subsection{Explicit perturbation threshold and hyperbolic attraction}
+
+We quantify the $O(\eta)$ terms via Cauchy's integral estimates so that an explicit $\eta$ works for any given $B > \K$.
+
+\begin{proposition}[Effective parameter choice]\label{prop:effective}
+For any $B > \K$, set
+\[
+  \eta = \min\!\left\{10^{-10},\, \frac{B - \K}{16}\right\}.
+\]
+Then $\kappa(H_\eta) < B$, all eight gradients remain strictly saturated on $\mathcal{A}_\eta$, the annulus $\mathcal{A}_\eta$ is forward invariant with strictly positive angular speed, and the flow possesses a hyperbolic attracting periodic orbit inside $\mathcal{A}_\eta$.
+\end{proposition}
+
+\begin{proof}
+From~\eqref{eq:cond-bound} with $\eta \le 10^{-10}$, we have $\kappa(H_\eta) - \K < 12\eta < B - \K$. For a real unit vector $p$ in the plane, let $q$ be its clockwise quarter turn and define
+\[
+  P(s, \eta) = \frac{p\trans F_\eta(\eta s p)}{s \eta^3}, \qquad
+  Q(s, \eta) = \frac{q\trans F_\eta(\eta s p)}{s \eta^2}, \qquad
+  P_0(s) = \frac{1}{2} - C(p)s^2, \qquad Q_0 = \omega.
+\]
+Extend each unit direction analytically to complex $\eta, s$ with $|\eta| \le 1/48$ and $|s| \le 6/5$ via $g / \sqrt{g\trans g}$ (using transpose without conjugation and the principal branch positive at $1$). Since $\norm{H_\eta}_{\mathrm{op}} < 11$, each gradient differs from its unit value at $0$ by at most $\delta = 11/40$, giving $|g\trans g - 1| \le 2\delta + \delta^2 < 1$ and
+\[
+  \frac{\norm{g}}{|\sqrt{g\trans g}|} \le \frac{1 + \delta}{\sqrt{1 - 2\delta - \delta^2}} < 3.
+\]
+By Cauchy's estimate, each degree-$n$ Taylor coefficient in $\eta$ of $p\trans F_\eta(\eta s p)$ or $q\trans F_\eta(\eta s p)$ is bounded by $3 \cdot 48^n$. By~\eqref{eq:lin}, oddness, and~\eqref{eq:cubic}, the two numerators begin at $s\eta^3 P_0$ and $s\eta^2 Q_0$, respectively. Summing the geometric tails gives
+\[
+  |s(P - P_0)| \le E_4, \qquad |s(Q - Q_0)| \le E_3, \qquad E_j = \frac{3 \cdot 48^j \eta}{1 - 48\eta}.
+\]
+Because both products extend holomorphically through $s = 0$, on real $s \in [1/5, 1]$ dividing by $s$ yields $|P - P_0| \le 5E_4$ and $|Q - Q_0| \le 5E_3$. Cauchy's derivative bound in $s$ on a disk of radius $1/5$ gives $|(s(P - P_0))'| \le 5E_4$, hence for $\ell = \log s$ we obtain $|\partial_\ell(P - P_0)| \le 10E_4$ and $|\partial_\ell(Q - Q_0)| \le 10E_3$.
+
+At $\eta \le 10^{-10}$, direct rational comparison (see \texttt{code/threshold.py}) gives $5E_4 < 0.008$ and $5E_3 < 0.00017$. Therefore $P > 0$ at $s = 1/5$, $P < 0$ at $s = 1$, and $Q > 0.4$ throughout $\mathcal{A}_\eta$. Following one full clockwise turn defines a continuous self-map of $[1/5, 1]$ on any ray, which has a fixed point by the intermediate value theorem, giving a nonconstant periodic orbit.
+
+For hyperbolic attraction, note that $|P| < 8$, $\partial_\ell P \le -a^2/50 + 10E_4 < -0.08$, and $|\partial_\ell Q| < 0.00034$, so $(\partial_\ell P)Q - P\,\partial_\ell Q < 0$ everywhere on $\mathcal{A}_\eta$. Since $d\ell/d\theta = \eta P/Q$, we have $\partial_\ell(d\ell/d\theta) < 0$ uniformly on $\mathcal{A}_\eta$, so the radial return-map multiplier belongs to $(0,1)$. Indeed, the scalar variational equation gives the multiplier as
+\[
+ \exp\left(\int_0^{2\pi}\partial_\ell(\eta P/Q)(\ell(\theta),\theta)\,d\theta\right)
+\]
+along the returning trajectory, with $\ell$ used as the radial coordinate.
+
+Finally, reflection symmetry decouples the vertical ($x_3$) variation along $\{x_3 = 0\}$. For real points in $\mathcal{A}_\eta$, $\norm{g - u} \le 11\eta$ in each rotated frame, so $v = g/\norm{g}$ satisfies $\norm{v - u} \le 22\eta$ and $\norm{v v\trans - u u\trans}_{\mathrm{op}} \le 44\eta$. The vertical diagonal entry of $(I - v v\trans) H_\eta$ is therefore at least $a^2 - (44 \cdot 11 + 2)\eta > 0$, ensuring strict vertical contraction as well.
+\end{proof}
+
+
+\subsection{Dimension, cap and mean conditioning}
+\begin{proof}[Completion of Theorem~\ref{thm:main}(2)--(3)]
+For $d>3$ append an identity block and zero linear coefficients to each seed quadratic. The original three-dimensional subspace is invariant. Along the orbit the additional coordinates have variational equation
+$\dot z=-(\sum_U \norm{g_U}^{-1}/8)z$ in the doubled time convention. The mixed blocks vanish there. The added eigenvalue $1$ lies between the extreme eigenvalues of $H_\eta$, so the individual condition numbers are unchanged. For any prescribed cap $c>0$, multiplying all eight losses by $2c$ gives $C_c(2cg)=2cC_{1/2}(g)$. This changes only the speed along the orbits. This proves part~(2).
+
+For part~(3) work in the desired dimension after cap scaling. Let $\bar H$ denote the mean Hessian of these eight losses, with extreme eigenvalues $m_0\le M_0$. Choose
+\begin{equation}\label{balance}
+ \lambda>\frac{4(BM_0-m_0)}{5(B-1)},\qquad B_{\rm bal}=5\lambda I-4\bar H.
+\end{equation}
+The right side is at least $4M_0/5$. Hence $5\lambda-4M_0>0$ and
+\[
+  \kappa(B_{\rm bal})=\frac{5\lambda-4m_0}{5\lambda-4M_0}<B,
+\]
+where the last inequality is exactly \eqref{balance} after multiplying by the positive denominator. In particular this ratio tends to one as $\lambda\to\infty$.
+
+Add the losses $\tfrac12x\trans B_{\rm bal}x\pm M x_3$. The ten weights are $1/10$, so the new mean Hessian is $(8\bar H+2B_{\rm bal})/10=\lambda I$. The two new linear terms cancel, as do their clipped gradients at zero. The plane of the orbit is preserved by $B_{\rm bal}$ by symmetry. On that plane the pair contributes the clipped sum
+\[
+ \frac{2cB_{\rm bal}x}{\sqrt{M^2+\norm{B_{\rm bal}x}^2}}
+\]
+for $M>c$. Fix $\lambda$ and the original orbit before sending $M$ to infinity. On a fixed compact neighborhood of that orbit the two gradient norms are bounded below by $M-\sup_x\norm{B_{\rm bal}x}$. The values of the two clipped gradients tend uniformly to opposite constants and their derivatives have norms bounded by
+$c\norm{B_{\rm bal}}_{\rm op}/(M-\sup_x\norm{B_{\rm bal}x})$.
+Thus the pair tends to zero in $C^1$ as a sum, including transverse derivatives.
+
+The remaining field is the original one multiplied by $8/10$. A local section transverse to its orbit has a return map whose fixed point has all multipliers strictly inside the unit disk. The return maps of the perturbed fields converge in $C^1$ there by smooth dependence of the flow and the implicit return-time equation. Subtracting the identity gives an invertible derivative at the original fixed point. Hence a nearby attracting fixed point persists for large finite $M$, proving part~(3).
+\end{proof}
+
+\clearpage
+
+\section*{Acknowledgments}
+Parts of the proof exploration, numerical checks and writing were carried out with substantial assistance from AI tools (OpenAI Codex and Anthropic Claude). The author checked all arguments and takes full responsibility for the content.
+
+\begin{thebibliography}{9}
+\bibitem{benjamin2015}
+D.~J. Benjamin, G.~Carroll, O.~Heffetz, and M.~S. Kimball.
+Aggregating local preferences to guide policy.
+Working paper, October 9, 2014, pp.~34--37.
+
+\bibitem{boudou2026}
+T.~Boudou, B.~Le Bars, N.~Gupta, and A.~Bellet.
+Dangerous liaisons of convex learning and non-affine aggregation.
+arXiv:2606.28123, 2026.
+
+\bibitem{detrenqualye1998}
+P.~de~Trenqualye.
+An extension of Bowen's dynamic voting rule to many dimensions.
+\emph{Social Choice and Welfare} \textbf{15} (1998), 141--159, \S6.1.
+
+\bibitem{koloskova2023}
+A.~Koloskova, H.~Hendrikx, and S.~U. Stich.
+\href{https://proceedings.mlr.press/v202/koloskova23a.html}{Revisiting gradient clipping: Stochastic bias and tight convergence guarantees}.
+\emph{Proc.\ 40th International Conference on Machine Learning}, PMLR \textbf{202} (2023), 17343--17363.
+
+\bibitem{limuldowney1993}
+Y.~Li and J.~S. Muldowney.
+\href{https://sites.ualberta.ca/~myli/research/ps_files/bend_jde.pdf}{On Bendixson's criterion}.
+\emph{Journal of Differential Equations} \textbf{106} (1993), 27--39.
+
+\bibitem{zhu}
+J.~Zhu. \href{https://www.jams.jp/scm/contents/Vol-1-1/1-1-3.pdf}{Remarks on Strang's inequality}.
+\emph{Scientiae Mathematicae} \textbf{1} (1998), 15--17.
+\end{thebibliography}
+\end{document}
