@@ -1,8 +1,10 @@
 # The Sharp Condition-Number Threshold for Periodic Orbits in Per-Sample Clipped Gradient Flow
 
-This index maps 573 Lean theorems to the paper’s numbered results. Section 2 develops the trace and circulation estimates for Theorem 1(1). Section 3 gives the eight-quadratic construction for Theorem 1(2) and the mean-conditioning extension for Theorem 1(3). Proposition 3 in Section 3.3 gives the explicit parameter choice.
+This index maps 653 Lean theorems to the paper’s numbered results. Section 2 develops the trace and circulation estimates for Theorem 1(1). Section 3 gives the eight-quadratic construction for Theorem 1(2) and the mean-conditioning extension for Theorem 1(3). Proposition 3 in Section 3.3 gives the explicit parameter choice.
 
-Twelve theorems are conditional: each takes as an explicit hypothesis a transported surface, a flow, or the existence of smooth flows that it does not construct, and its entry begins with the word Conditional. They are `transport_variation`, `transport_area_deriv`, `transport_circulation_bound`, `transport_cone_circulation`, `transport_energy_bound`, `transport_circulation_close`, `periodic_const_of_transport`, `periodic_const_of_flow`, `periodic_const_of_approx`, `periodic_const_of_smooth_flows`, `periodic_ball_const_of_smooth_flows` and `periodic_clipped_const_of_smooth_flows`. The hypothesis of the last three, that every smooth globally Lipschitz vector field has a global flow that is jointly C² in time and initial point, is proved in `smooth_flow_exists`. Theorem 1(1) therefore holds with no flow hypothesis: `periodic_clipped_const` states it with quadratic-form bounds on the Hessians and `periodic_clipped_const_eigenvalues` with the eigenvalue ratio of the paper. Theorem 1(2) and Theorem 1(3) are proved for every dimension d ≥ 3, every B > K∗ and every c > 0 as single statements: `sharpness_hyperbolic` and `mean_isotropy_hyperbolic` on any finite-dimensional real inner product space of dimension at least three, and `sharpness_euclidean_hyperbolic` and `mean_isotropy_euclidean_hyperbolic` on ℝ^d. In them one periodic orbit is both exponentially attracting (`AttractingPeriodicOrbit`) and hyperbolic in the sense that the derivative of the time-T map at a point of the orbit has the simple eigenvalue 1 and all other eigenvalues in the open unit disc (`HyperbolicAttractingOrbit`). See [Not formalized](#not-formalized) for how this differs from the paper's wording and for what is not covered.
+The following twelve intermediate results in the proof of Theorem 1(1) are marked conditional because each takes as an explicit hypothesis a transported surface, a flow, or the existence of smooth flows that it does not construct, and its entry begins with the word Conditional. They are `transport_variation`, `transport_area_deriv`, `transport_circulation_bound`, `transport_cone_circulation`, `transport_energy_bound`, `transport_circulation_close`, `periodic_const_of_transport`, `periodic_const_of_flow`, `periodic_const_of_approx`, `periodic_const_of_smooth_flows`, `periodic_ball_const_of_smooth_flows` and `periodic_clipped_const_of_smooth_flows`. The hypothesis of the last three, that every smooth globally Lipschitz vector field has a global flow that is jointly C² in time and initial point, is proved in `smooth_flow_exists`. Theorem 1(1) therefore holds with no flow hypothesis: `periodic_clipped_const` states it with quadratic-form bounds on the Hessians and `periodic_clipped_const_eigenvalues` with the eigenvalue ratio of the paper. Theorem 1(2) and Theorem 1(3) are proved for every dimension d ≥ 3, every B > K∗ and every c > 0 as single statements: `sharpness_hyperbolic` and `mean_isotropy_hyperbolic` on any finite-dimensional real inner product space of dimension at least three, and `sharpness_euclidean_hyperbolic` and `mean_isotropy_euclidean_hyperbolic` on ℝ^d. In them one periodic orbit is both exponentially attracting (`AttractingPeriodicOrbit`) and hyperbolic in the sense that the derivative of the time-T map at a point of the orbit has the simple eigenvalue 1 and all other eigenvalues in the open unit disc (`HyperbolicAttractingOrbit`).
+
+The full section formulation is proved by `sharpness_poincare` and `mean_isotropy_poincare`, with corresponding Euclidean statements. The transverse characteristic polynomial is (X − μ)(X − ν)(X − λ)^(d − 3). The new section on [orbital stability and asymptotic phase](#orbital-stability-and-asymptotic-phase) applies to these same orbits. The helper lemmas below that take a flow or section as input are applied to constructed witnesses. No external existence hypothesis remains in Theorem 1. For the alternative proof of part (3), `balanced_branch` fixes the original orbit and continues the attracting section fixed point to all sufficiently large finite M. See [persistence](#persistence-by-the-implicit-function-theorem) and [physical periods](#physical-periods-and-convergence).
 
 | Result | Main Lean statements |
 | --- | --- |
@@ -38,6 +40,14 @@ Twelve theorems are conditional: each takes as an explicit hypothesis a transpor
 | [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form) | `HyperbolicAttractingOrbit`, `sharpness_three_hyperbolic`, `mean_isotropy_three_hyperbolic`, `eight_hyperbolic`, `tenloss_hyperbolic`, `polar_return`, `shift_spectrum` |
 | [Spectrum with an added block](#the-spectrum-with-an-added-symmetric-block) | `blockMap`, `block_spectrum`, `block_hyperbolic`, `commute_isometry_scalar` |
 | [Hyperbolicity above three](#hyperbolicity-in-dimensions-above-three) | `sharpness_hyperbolic`, `mean_isotropy_hyperbolic`, `sharpness_euclidean_hyperbolic`, `mean_isotropy_euclidean_hyperbolic`, `model_hyperbolic`, `model_time_map`, `model_flow_isometry` |
+| [Added factors](#variational-equation-of-the-added-block) | `added_field_deriv`, `added_cycle`, `eight_factored`, `ten_factored` |
+| [Unit flow](#forward-invariance-for-the-unit-field) | `unit_forward`, `unit_annulus_invariant` |
+| [Section](#implicit-section-return) | `implicit_crossing`, `poincare_charpoly`, `return_spectrum`, `factored_return` |
+| [Theorem 1 with a return map](#theorem-1-with-a-transverse-return-map) | `sharpness_poincare`, `mean_isotropy_poincare`, `sharpness_euclidean_poincare`, `mean_isotropy_euclidean_poincare` |
+| [Stability and phase](#orbital-stability-and-asymptotic-phase) | `adapted_norm`, `geometric_returns`, `crossing_offsets`, `paper_orbit_phase`, `phase_distance` |
+| [Full polynomial](#expanded-floquet-formulas) | `eight_added_rate`, `added_variation`, `full_charpoly` |
+| [Large-M limit](#the-reciprocal-parameter) | `smooth_shooting`, `uniform_C1_slice`, `moving_section`, `section_fixed_branch` |
+| [Persistence](#persistence-by-the-implicit-function-theorem) | `pair_persistence`, `branch_limit`, `persistent_orbit`, `finite_return_regular`, `balanced_branch` |
 
 ### Reproduction
 
@@ -53,7 +63,7 @@ lake env lean Axioms.lean > AXIOMS.txt
 
 ### Reading the statements
 
-All declarations are in the `Clipping` namespace. Each section shows the relevant definitions and shared binders from its module, followed by the theorem headers without proof bodies. Lean generalizes only the section variables used in each header. Each entry states the matching formula or identifies an auxiliary implication, with differences in assumptions. See [Not formalized](#not-formalized) for the boundary of the result.
+All declarations are in the `Clipping` namespace. Each section shows the relevant definitions and shared binders from its module, followed by the theorem headers without proof bodies. Lean generalizes only the section variables used in each header. Each entry states the matching formula or identifies an auxiliary implication, with differences in assumptions. The scope of each proof is described alongside its statements. The final [Not formalized](#not-formalized) list is empty for Theorem 1.
 
 ## Threshold and minimum
 
@@ -4567,7 +4577,7 @@ theorem shift_multiplier {η ℓ₀ : ℝ} {κ : ℝ → ℝ} (hη : 0 < η) (hc
 
 [Clipping.TenLossNear](Clipping/TenLossNear.lean), [Clipping.TenLossMain](Clipping/TenLossMain.lean), [Clipping.TenLossEquation](Clipping/TenLossEquation.lean)
 
-Theorem 1(3) in dimension three, for every cap c > 0, every 0 < η ≤ 10⁻¹⁰ and every λ (written `l`), for all M above the explicit threshold `tenThreshold c η l`. **The route differs from the paper.** The paper fixes the original orbit, takes a local section with its implicit return time, and argues that the return maps of the perturbed fields converge in C¹, so that the attracting fixed point persists by the implicit function theorem. Lean does not use a return map of the three-dimensional flow. It uses three facts instead. First (step 1), the mean Hessian is isotropic on the plane (`mean_hessian`), so B_bal acts there as the scalar β = 5λ − 4c(a² − η²) (`tenBal_plane`), and on the plane the pair contributes exactly the radial term 2cβx/√(M² + β²‖x‖²) (`tenPair_plane`). On the saturated ball the ten-loss field is therefore (8/10)c(Fη + R_M) (`tenloss_decomp`), with R_M = −(1/(8c)) times the pair, which on the annulus equals −η²κ_M(log(‖x‖/η))x with κ_M(ℓ) = β/(4η²√(M² + β²η²e^{2ℓ})) (`tenPert_radial`). Second (step 2), κ_M′ = −κ_M w²/(M² + w²) with w = βηe^ℓ, so |κ_M′| ≤ |κ_M| ≤ |β|/(4η²M) ≤ 1/100 for M ≥ 25|β|/η² + 1 (`tenShift_small`), and the shifted planar theory of the previous section gives the orbit, its planar attraction and its planar multiplier. Third (step 3), R_M has zero vertical component on the plane and is Lipschitz on the saturated ball with constant ε = ‖B_bal‖/(4(M − ‖B_bal‖η)) ≤ 1 (`tenPert_lipschitz`, by the mean value inequality and `pair_deriv_norm_le`), which is all the near-plane analysis needs. With R and ε ≤ 1 the vertical sign weakens from x₃F₃ ≤ −4x₃² to x₃(F + R)₃ ≤ −3x₃², the boundary margins of the neighbourhood become −0.6732 + 0.01 + 0.023 < 0 on the sphere and 0.00648 − 0.0004 − 0.0046 > 0 on the cylinder, and the Grönwall step of `near_attract` runs with Lipschitz constant 46k and error 23k|x₃| (k = (8/10)c), keeping the final rate exp(−η²kt/600). The planar multiplier is the derivative of the one-turn map of the shifted polar equation in the coordinate ℓ = log(‖x‖/η) on the ray θ = 0, linked to the flow through the polar representation of solutions (`shift_solution`); in this section it is not stated as an eigenvalue of the derivative of the time-T map, which is done in `tenloss_hyperbolic` (section [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form)). The vertical multiplier is exp(∫₀ᵀ (DG(γ t)e₃)₃ dt), the factor by which the vertical component of every solution of the variational equation is multiplied over one period, since DG(γ t) maps the plane into itself. Constants of the paper are unchanged; the threshold for M is explicit, and the smallness 1/100 of κ_M and the bound ε ≤ 1 are internal choices that `tenThreshold` guarantees. No statement is conditional.
+Theorem 1(3) in dimension three, for every cap c > 0, every 0 < η ≤ 10⁻¹⁰ and every λ (written `l`), for all M above the explicit threshold `tenThreshold c η l`. **The route differs from the paper.** The paper fixes the original orbit, takes a local section with its implicit return time, and argues that the return maps of the perturbed fields converge in C¹, so that the attracting fixed point persists by the implicit function theorem. The direct argument in this section uses three facts. The section return for the resulting orbit is constructed later. First (step 1), the mean Hessian is isotropic on the plane (`mean_hessian`), so B_bal acts there as the scalar β = 5λ − 4c(a² − η²) (`tenBal_plane`), and on the plane the pair contributes exactly the radial term 2cβx/√(M² + β²‖x‖²) (`tenPair_plane`). On the saturated ball the ten-loss field is therefore (8/10)c(Fη + R_M) (`tenloss_decomp`), with R_M = −(1/(8c)) times the pair, which on the annulus equals −η²κ_M(log(‖x‖/η))x with κ_M(ℓ) = β/(4η²√(M² + β²η²e^{2ℓ})) (`tenPert_radial`). Second (step 2), κ_M′ = −κ_M w²/(M² + w²) with w = βηe^ℓ, so |κ_M′| ≤ |κ_M| ≤ |β|/(4η²M) ≤ 1/100 for M ≥ 25|β|/η² + 1 (`tenShift_small`), and the shifted planar theory of the previous section gives the orbit, its planar attraction and its planar multiplier. Third (step 3), R_M has zero vertical component on the plane and is Lipschitz on the saturated ball with constant ε = ‖B_bal‖/(4(M − ‖B_bal‖η)) ≤ 1 (`tenPert_lipschitz`, by the mean value inequality and `pair_deriv_norm_le`), which is all the near-plane analysis needs. With R and ε ≤ 1 the vertical sign weakens from x₃F₃ ≤ −4x₃² to x₃(F + R)₃ ≤ −3x₃², the boundary margins of the neighbourhood become −0.6732 + 0.01 + 0.023 < 0 on the sphere and 0.00648 − 0.0004 − 0.0046 > 0 on the cylinder, and the Grönwall step of `near_attract` runs with Lipschitz constant 46k and error 23k|x₃| (k = (8/10)c), keeping the final rate exp(−η²kt/600). The planar multiplier is the derivative of the one-turn map of the shifted polar equation in the coordinate ℓ = log(‖x‖/η) on the ray θ = 0, linked to the flow through the polar representation of solutions (`shift_solution`); in this section it is not stated as an eigenvalue of the derivative of the time-T map, which is done in `tenloss_hyperbolic` (section [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form)). The vertical multiplier is exp(∫₀ᵀ (DG(γ t)e₃)₃ dt), the factor by which the vertical component of every solution of the variational equation is multiplied over one period, since DG(γ t) maps the plane into itself. Constants of the paper are unchanged; the threshold for M is explicit, and the smallness 1/100 of κ_M and the bound ε ≤ 1 are internal choices that `tenThreshold` guarantees. No statement is conditional.
 
 ```lean
 def tenBal (c η l : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := balance ((2 * c) • meanConj (H η)) l
@@ -5017,7 +5027,7 @@ theorem tenLoss_gradient (c η l M : ℝ) :
 
 [Clipping.Sharpness](Clipping/Sharpness.lean)
 
-Theorem 1(2) and Theorem 1(3) in dimension three, each as one theorem worded as in the paper. Four definitions are stated for any real inner product space E and any finite index type, so that the same words apply in other dimensions. `quadraticLoss u A` is v ↦ ⟨u, v⟩ + ½⟨v, Av⟩. `clippedFlow c f` is the right side −∑ᵢ (1/card ι) C_c(∇fᵢ) of equation (1) with equal weights, written through `weightedField` and `gradient` exactly as the field of `periodic_clipped_const_eigenvalues` (Theorem 1(1)) with weights 1/card ι. `AttractingPeriodicOrbit F γ T` says that T > 0, γ solves x′ = F(x) on all of ℝ, γ is T-periodic, γ(t) ≠ γ(0) for 0 < t < T (so γ is nonconstant and T is its minimal period), and a neighbourhood of the orbit is attracted exponentially: for some ρ > 0, C and r > 0, every solution δ on ℝ with δ(0) within distance ρ of a point of the orbit has, at every time t ≥ 0, a point γ(s) of the orbit within C exp(−rt) of δ(t). `balanceOp H̄ λ` is 5λI − 4H̄. The eight losses are those of Section 3.4 after cap scaling, fᵢ(v) = 2c(⟨U_p u, v⟩ + ½⟨v, U_p Hη U_pᵀ v⟩) for the frame p labelled by i ∈ Fin 8 (`frameIndex`, from `finProdFinEquiv`), with η = `etaFor B` = min{10⁻¹⁰, (B − K)/16}; the two added losses of Theorem 1(3) are ½vᵀB_bal v ± Mv₃. The proofs assemble `condition_budget`, `orbit_near`, `flow_cap_scale`, `cancellation`, `tenloss_orbit`, `tenloss_equation` and `balance_margin`. The statements differ from the paper's sentences as follows. (i) Dimension three only (`V ℝ`); the extension to every dimension at least three by the identity block of Section 3.4 is `sharpness` and `mean_isotropy` (on ℝ^d: `sharpness_euclidean` and `mean_isotropy_euclidean`), section [Dimensions above three](#dimensions-above-three). (ii) "Hyperbolic attracting periodic orbit" is replaced by `AttractingPeriodicOrbit`, exponential attraction of a neighbourhood of the orbit; hyperbolicity in the spectrum form is not claimed in these two theorems and is added in `sharpness_three_hyperbolic` and `mean_isotropy_three_hyperbolic` (section [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form)). The two multipliers are stated separately: for the eight losses the planar multiplier (derivative of the one-turn map) in `hyperbolic_multiplier` and the vertical multiplier in `orbit_near`, for the ten losses both in `tenloss_orbit`. The attraction bound is uniform on the tube and not proportional to the initial distance to the orbit (it contains the term η log 5 of the planar estimate), so orbital stability in that sense is not stated. (iii) The losses are indexed by Fin 8 and by Fin 8 ⊕ Fin 2. (iv) Condition numbers below B are stated in the eigenvalue language of `periodic_clipped_const_eigenvalues`: every eigenvalue of each Hessian is positive and any two eigenvalues μ, ν of the same Hessian satisfy μ < Bν. Each Hessian is also identified with the derivative of the gradient of its loss at every point. Strong convexity is Mathlib's `StrongConvexOn univ m` with one m > 0 for all losses. (v) "The minimizer of the mean loss remains an unbiased equilibrium" is stated as: the mean loss has a strict global minimizer x₀ and the field of equation (1) vanishes at x₀ (in the proof x₀ = 0). (vi) In Theorem 1(3), "sufficiently large λ" is stated as: there is λ₀ such that every λ > λ₀ works (λ is `l`; the proof takes λ₀ = 4(BM₀ − m₀)/(5(B − 1)) with m₀ = c(a² − η²) and M₀ = 2c(a² + 3), condition (balance)). The constant M of the added pair is chosen for each λ (the proof takes M = `tenThreshold c η l`; `ten_orbit` holds for every M at least that), and the orbit comes from `tenloss_orbit`, whose route differs from the paper's return-map argument (section [Persistence of the ten-loss orbit](#persistence-of-the-ten-loss-orbit)). No statement is conditional.
+Theorem 1(2) and Theorem 1(3) in dimension three, each as one theorem worded as in the paper. Four definitions are stated for any real inner product space E and any finite index type, so that the same words apply in other dimensions. `quadraticLoss u A` is v ↦ ⟨u, v⟩ + ½⟨v, Av⟩. `clippedFlow c f` is the right side −∑ᵢ (1/card ι) C_c(∇fᵢ) of equation (1) with equal weights, written through `weightedField` and `gradient` exactly as the field of `periodic_clipped_const_eigenvalues` (Theorem 1(1)) with weights 1/card ι. `AttractingPeriodicOrbit F γ T` says that T > 0, γ solves x′ = F(x) on all of ℝ, γ is T-periodic, γ(t) ≠ γ(0) for 0 < t < T (so γ is nonconstant and T is its minimal period), and a neighbourhood of the orbit is attracted exponentially: for some ρ > 0, C and r > 0, every solution δ on ℝ with δ(0) within distance ρ of a point of the orbit has, at every time t ≥ 0, a point γ(s) of the orbit within C exp(−rt) of δ(t). `balanceOp H̄ λ` is 5λI − 4H̄. The eight losses are those of Section 3.4 after cap scaling, fᵢ(v) = 2c(⟨U_p u, v⟩ + ½⟨v, U_p Hη U_pᵀ v⟩) for the frame p labelled by i ∈ Fin 8 (`frameIndex`, from `finProdFinEquiv`), with η = `etaFor B` = min{10⁻¹⁰, (B − K)/16}; the two added losses of Theorem 1(3) are ½vᵀB_bal v ± Mv₃. The proofs assemble `condition_budget`, `orbit_near`, `flow_cap_scale`, `cancellation`, `tenloss_orbit`, `tenloss_equation` and `balance_margin`. The statements differ from the paper's sentences as follows. (i) Dimension three only (`V ℝ`); the extension to every dimension at least three by the identity block of Section 3.4 is `sharpness` and `mean_isotropy` (on ℝ^d: `sharpness_euclidean` and `mean_isotropy_euclidean`), section [Dimensions above three](#dimensions-above-three). (ii) "Hyperbolic attracting periodic orbit" is replaced by `AttractingPeriodicOrbit`, exponential attraction of a neighbourhood of the orbit; hyperbolicity in the spectrum form is not claimed in these two theorems and is added in `sharpness_three_hyperbolic` and `mean_isotropy_three_hyperbolic` (section [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form)). The two multipliers are stated separately: for the eight losses the planar multiplier (derivative of the one-turn map) in `hyperbolic_multiplier` and the vertical multiplier in `orbit_near`, for the ten losses both in `tenloss_orbit`. The attraction bound is uniform on the tube and not proportional to the initial distance to the orbit (it contains the term η log 5 of the planar estimate), so the stronger stability estimate requires the later argument in `paper_orbit_phase`. (iii) The losses are indexed by Fin 8 and by Fin 8 ⊕ Fin 2. (iv) Condition numbers below B are stated in the eigenvalue language of `periodic_clipped_const_eigenvalues`: every eigenvalue of each Hessian is positive and any two eigenvalues μ, ν of the same Hessian satisfy μ < Bν. Each Hessian is also identified with the derivative of the gradient of its loss at every point. Strong convexity is Mathlib's `StrongConvexOn univ m` with one m > 0 for all losses. (v) "The minimizer of the mean loss remains an unbiased equilibrium" is stated as: the mean loss has a strict global minimizer x₀ and the field of equation (1) vanishes at x₀ (in the proof x₀ = 0). (vi) In Theorem 1(3), "sufficiently large λ" is stated as: there is λ₀ such that every λ > λ₀ works (λ is `l`; the proof takes λ₀ = 4(BM₀ − m₀)/(5(B − 1)) with m₀ = c(a² − η²) and M₀ = 2c(a² + 3), condition (balance)). The constant M of the added pair is chosen for each λ (the proof takes M = `tenThreshold c η l`; `ten_orbit` holds for every M at least that), and the orbit comes from `tenloss_orbit`, whose route differs from the paper's return-map argument (section [Persistence of the ten-loss orbit](#persistence-of-the-ten-loss-orbit)). No statement is conditional.
 
 ```lean
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -6241,7 +6251,7 @@ theorem ball_flow_hasFDerivAt {F : X → X} {K : ℝ≥0} (hF : LipschitzWith K 
 
 [Clipping.Hyperbolic](Clipping/Hyperbolic.lean), [Clipping.HyperbolicTurn](Clipping/HyperbolicTurn.lean), [Clipping.HyperbolicEight](Clipping/HyperbolicEight.lean), [Clipping.HyperbolicTen](Clipping/HyperbolicTen.lean)
 
-Hyperbolicity of the periodic orbits of Theorem 1(2) and Theorem 1(3) in dimension three, as a statement about the spectrum of the derivative of the time-T map. The definition `HyperbolicAttractingOrbit F γ T`, on any finite-dimensional real normed space, means: T > 0; γ solves x′ = F(x) on ℝ, is T-periodic and satisfies γ(t) ≠ γ(0) for 0 < t < T (γ is nonconstant with minimal period T); there are a flow Φ of F (Φ 0 = id and every t ↦ Φ t x a solution on ℝ) and a continuous linear map D that is the Fréchet derivative of Φ T at γ(0); and the characteristic polynomial of D is (X − 1)q for a real polynomial q all of whose complex roots lie in the open unit disc. Thus 1 is an eigenvalue of D, it is algebraically simple, and every other complex eigenvalue, counted with algebraic multiplicity, has modulus below one. The paper calls the orbit hyperbolic through the return map of a section transverse to the orbit, with multipliers in (0, 1); the equivalence of the two definitions is not formalized as a general theorem. In the concrete theorems the two are connected by explicit identifications. The section is the positive first axis {(r, 0, 0) : r > 0} in the plane x₃ = 0, parametrized by ℓ ↦ η e^ℓ p(0) (`polarPoint`). The solution started at η e^ℓ p(0) is at η e^{ℓ′} p(0) at the explicit time `returnTime k η κ ℓ` = (1/k)∫₀^{2π} dθ/(ηQ(θ, e^{ℓ(θ)})), where ℓ′ is the value at ℓ of the one-turn map of the scalar equation, and does not pass through η e^ℓ p(0) in between (`polar_return`); in the proof this is the time at which the clockwise angle reaches 2π. The derivative D of the time-T map at γ(0) = η e^{ℓ₀} p(0), with ℓ₀ the fixed point of the one-turn map and T its return time, fixes the field vector F(γ(0)), maps γ(0), which spans the tangent line of the section, to μγ(0) plus a multiple of F(γ(0)), and multiplies the third coordinate by ν. So D is upper triangular in the basis (F(γ(0)), γ(0), e₃) and its characteristic polynomial is (X − 1)(X − μ)(X − ν), where μ is the derivative of the one-turn map at ℓ₀ (the multiplier of `hyperbolic_multiplier`) and ν = exp(−c∫₀ᵀ λ(γ(t)) dt) is the vertical multiplier of `orbit_vertical`; both lie in (0, 1). The derivative of the time-T map comes from Clipping.ODELocal (`ball_flow_hasFDerivAt`, applied in the Euclidean space through `coord_flow_hasFDerivAt`, since smoothness of the field is used only on the Euclidean ball ‖x‖ < 2η, `flowCap_contDiffAt`), together with the joint derivative (s, w) ↦ sF(Φ T x₀) + Dw of the flow at (T, x₀) and the variational identity D(y(0)) = y(T). The eigenvalue 1 is `flow_fderiv_field`. The third row (0, 0, ν) of D in coordinates comes from the variational identity and the decoupled vertical equation of `orbit_vertical`. The planar eigenvalue comes from differentiating the return identity Φ(τ(ℓ), η e^ℓ p(0)) = η e^{ℓ′} p(0) at ℓ₀ under a linear functional that vanishes on F(γ(0)) (`hasDerivAt_lipschitz_fst`, `shift_spectrum`). This uses only the Lipschitz bound |τ(a) − τ(b)| ≤ 625π err₃(η)/(ηk)·|a − b| for the return time τ (`returnTime_lipschitz`, from the bound on ∂ₛQ in `drift_angular` and the contraction of the scalar equation), not its differentiability. The return-map lemmas are proved once for fields equal to k(Fη − η²κx) on the annulus, the shifted field of the ten-loss sections; κ = 0 is the eight-loss case (`shiftUnit_zero`, `shiftTurn_zero`). The orbit is γ(t) = Φ t (η e^{ℓ₀} p(0)) with period T = `returnTime c η (fun _ => 0) ℓ₀`. Its attraction is transferred from the orbit of `orbit_near`, which has the same range (`attract_closed` and uniqueness of solutions), so the same γ and T form an `AttractingPeriodicOrbit` and a `HyperbolicAttractingOrbit`. For the ten losses with M ≥ `tenThreshold c η l` the same holds with k = (8/10)c and κ = `tenShift c η l M`: γ(0) = η e^{ℓ₀} p(0) with ℓ₀ the fixed point of the shifted one-turn map, T = `returnTime (8 / 10 * c) η κ ℓ₀`, μ the derivative of the shifted one-turn map at ℓ₀ (the multiplier of `shift_multiplier`) and ν = exp(∫₀ᵀ (DG(γ(t))e₃)₃ dt) (`tenloss_vertical`). There smoothness of the field is used only where ‖x‖ < η (`tenloss_contDiffAt`), the orbit lies in ‖x‖ ≤ M′ for some M′ < η (`shift_interior`), and DG(γ(t))e₃ need not be a multiple of e₃, so the last column of D in the basis above may have entries above the diagonal. The attraction is transferred from the orbit of `tenloss_orbit`. The statements differ from the paper as follows. (i) They are in dimension three. Dimensions above three (the identity block of section [Dimensions above three](#dimensions-above-three)) are covered, for the eight losses of Theorem 1(2) and the ten losses of Theorem 1(3), in section [Hyperbolicity in dimensions above three](#hyperbolicity-in-dimensions-above-three). (ii) The return map is identified with the one-turn map only on the section inside the invariant plane x₃ = 0, through the explicit return time; the paper's section transverse to the orbit in ℝ³ with an implicit return time, and asymptotic phase, are not formalized. (iii) The factorization of the characteristic polynomial is stated for every flow Φ of the field and every derivative D of Φ T at γ(0), not only for the flow and the derivative provided by the definition. (iv) The theorems of this section import Clipping.ODELocal. (v) For the ten losses the orbit is still the one of the direct route of section [Persistence of the ten-loss orbit](#persistence-of-the-ten-loss-orbit), not the paper's perturbation of the eight-loss return map in M. No statement is conditional.
+Hyperbolicity of the periodic orbits of Theorem 1(2) and Theorem 1(3) in dimension three, as a statement about the spectrum of the derivative of the time-T map. The definition `HyperbolicAttractingOrbit F γ T`, on any finite-dimensional real normed space, means: T > 0; γ solves x′ = F(x) on ℝ, is T-periodic and satisfies γ(t) ≠ γ(0) for 0 < t < T (γ is nonconstant with minimal period T); there are a flow Φ of F (Φ 0 = id and every t ↦ Φ t x a solution on ℝ) and a continuous linear map D that is the Fréchet derivative of Φ T at γ(0); and the characteristic polynomial of D is (X − 1)q for a real polynomial q all of whose complex roots lie in the open unit disc. Thus 1 is an eigenvalue of D, it is algebraically simple, and every other complex eigenvalue, counted with algebraic multiplicity, has modulus below one. The paper calls the orbit hyperbolic through the return map of a section transverse to the orbit, with multipliers in (0, 1); `poincare_charpoly` proves the general characteristic polynomial identity. In the concrete theorems the two are connected by explicit identifications. The section is the positive first axis {(r, 0, 0) : r > 0} in the plane x₃ = 0, parametrized by ℓ ↦ η e^ℓ p(0) (`polarPoint`). The solution started at η e^ℓ p(0) is at η e^{ℓ′} p(0) at the explicit time `returnTime k η κ ℓ` = (1/k)∫₀^{2π} dθ/(ηQ(θ, e^{ℓ(θ)})), where ℓ′ is the value at ℓ of the one-turn map of the scalar equation, and does not pass through η e^ℓ p(0) in between (`polar_return`); in the proof this is the time at which the clockwise angle reaches 2π. The derivative D of the time-T map at γ(0) = η e^{ℓ₀} p(0), with ℓ₀ the fixed point of the one-turn map and T its return time, fixes the field vector F(γ(0)), maps γ(0), which spans the tangent line of the section, to μγ(0) plus a multiple of F(γ(0)), and multiplies the third coordinate by ν. So D is upper triangular in the basis (F(γ(0)), γ(0), e₃) and its characteristic polynomial is (X − 1)(X − μ)(X − ν), where μ is the derivative of the one-turn map at ℓ₀ (the multiplier of `hyperbolic_multiplier`) and ν = exp(−c∫₀ᵀ λ(γ(t)) dt) is the vertical multiplier of `orbit_vertical`; both lie in (0, 1). The derivative of the time-T map comes from Clipping.ODELocal (`ball_flow_hasFDerivAt`, applied in the Euclidean space through `coord_flow_hasFDerivAt`, since smoothness of the field is used only on the Euclidean ball ‖x‖ < 2η, `flowCap_contDiffAt`), together with the joint derivative (s, w) ↦ sF(Φ T x₀) + Dw of the flow at (T, x₀) and the variational identity D(y(0)) = y(T). The eigenvalue 1 is `flow_fderiv_field`. The third row (0, 0, ν) of D in coordinates comes from the variational identity and the decoupled vertical equation of `orbit_vertical`. The planar eigenvalue comes from differentiating the return identity Φ(τ(ℓ), η e^ℓ p(0)) = η e^{ℓ′} p(0) at ℓ₀ under a linear functional that vanishes on F(γ(0)) (`hasDerivAt_lipschitz_fst`, `shift_spectrum`). This uses only the Lipschitz bound |τ(a) − τ(b)| ≤ 625π err₃(η)/(ηk)·|a − b| for the return time τ (`returnTime_lipschitz`, from the bound on ∂ₛQ in `drift_angular` and the contraction of the scalar equation), not its differentiability. The return-map lemmas are proved once for fields equal to k(Fη − η²κx) on the annulus, the shifted field of the ten-loss sections; κ = 0 is the eight-loss case (`shiftUnit_zero`, `shiftTurn_zero`). The orbit is γ(t) = Φ t (η e^{ℓ₀} p(0)) with period T = `returnTime c η (fun _ => 0) ℓ₀`. Its attraction is transferred from the orbit of `orbit_near`, which has the same range (`attract_closed` and uniqueness of solutions), so the same γ and T form an `AttractingPeriodicOrbit` and a `HyperbolicAttractingOrbit`. For the ten losses with M ≥ `tenThreshold c η l` the same holds with k = (8/10)c and κ = `tenShift c η l M`: γ(0) = η e^{ℓ₀} p(0) with ℓ₀ the fixed point of the shifted one-turn map, T = `returnTime (8 / 10 * c) η κ ℓ₀`, μ the derivative of the shifted one-turn map at ℓ₀ (the multiplier of `shift_multiplier`) and ν = exp(∫₀ᵀ (DG(γ(t))e₃)₃ dt) (`tenloss_vertical`). There smoothness of the field is used only where ‖x‖ < η (`tenloss_contDiffAt`), the orbit lies in ‖x‖ ≤ M′ for some M′ < η (`shift_interior`), and DG(γ(t))e₃ need not be a multiple of e₃, so the last column of D in the basis above may have entries above the diagonal. The attraction is transferred from the orbit of `tenloss_orbit`. The statements differ from the paper as follows. (i) They are in dimension three. Dimensions above three (the identity block of section [Dimensions above three](#dimensions-above-three)) are covered, for the eight losses of Theorem 1(2) and the ten losses of Theorem 1(3), in section [Hyperbolicity in dimensions above three](#hyperbolicity-in-dimensions-above-three). (ii) The return map is identified with the one-turn map only on the section inside the invariant plane x₃ = 0, through the explicit return time; the full transverse section and asymptotic phase are proved below in `factored_return` and `paper_orbit_phase`. (iii) The factorization of the characteristic polynomial is stated for every flow Φ of the field and every derivative D of Φ T at γ(0), not only for the flow and the derivative provided by the definition. (iv) The theorems of this section import Clipping.ODELocal. (v) For the ten losses the orbit is still the one of the direct route of section [Persistence of the ten-loss orbit](#persistence-of-the-ten-loss-orbit), not the paper's perturbation of the eight-loss return map in M. No statement is conditional.
 
 ```lean
 -- Clipping.Hyperbolic
@@ -6904,7 +6914,7 @@ theorem block_hyperbolic [FiniteDimensional ℝ X] [FiniteDimensional ℝ Z]
 
 [Clipping.HyperbolicDim](Clipping/HyperbolicDim.lean), [Clipping.HyperbolicDimTen](Clipping/HyperbolicDimTen.lean)
 
-Theorem 1(2) and Theorem 1(3) in every dimension at least three with hyperbolicity in the spectrum form of section [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form). `sharpness_hyperbolic`, for every finite-dimensional real inner product space E with 3 ≤ dim E, and `sharpness_euclidean_hyperbolic`, on ℝ^d for every d ≥ 3, have the conjuncts of `sharpness` and `sharpness_euclidean` with the orbit conjunct strengthened: one periodic orbit γ with period T is both an `AttractingPeriodicOrbit` and a `HyperbolicAttractingOrbit` of the field of equation (1). `mean_isotropy_hyperbolic` and `mean_isotropy_euclidean_hyperbolic` have the conjuncts of `mean_isotropy` and `mean_isotropy_euclidean` with both orbit conjuncts, for the eight losses and for the ten losses, strengthened in the same way. The losses are those of `sharpness` and `mean_isotropy`: the losses of dimension three with the identity block appended on Z (κ = 2c for the eight losses and κ = 5λ − 8c for the added pair), written on E by a linear isometry. The proof applies `block_hyperbolic` of Clipping.BlockSpectrum, a general theorem with no clipping-specific content: if F on X × Z (2-norm, X and Z finite-dimensional) is globally Lipschitz with flow Φ, F(x, 0) = (G(x), 0), F commutes with id × R for every linear isometry R of Z onto Z, γ is a hyperbolic attracting periodic orbit of G with period T, Φ T is differentiable at (γ(0), 0), and ‖(Φ T w)₂‖ ≤ θ‖w₂‖ for w near (γ(0), 0) with 0 ≤ θ < 1, then t ↦ (γ(t), 0) is a hyperbolic attracting periodic orbit of F with period T. This section checks these hypotheses for the field of equation (1) of the extended quadratic losses (x, z) ↦ ⟨uᵢ, x⟩ + ½⟨x, Aᵢx⟩ + ½κᵢ‖z‖² with κᵢ > 0 (`model_hyperbolic`). The identity F(x, 0) = (G(x), 0) is `model_flow_zero`. The symmetry is `model_flow_isometry`: the extended gradient at (x, Rz) is (uᵢ + Aᵢx, κᵢRz), which has the same norm as (uᵢ + Aᵢx, κᵢz), so the clipping factors agree. Differentiability of the time-T map at (γ(0), 0) is `model_time_map`, through `ball_flow_hasFDerivAt` on the ball ‖w‖ < R of X × Z: the solution through (γ(0), 0) is (γ(t), 0) by uniqueness of solutions, and the extended field is smooth at every point (x, z) at which all gradients uᵢ + Aᵢx are strictly clipped, ‖uᵢ + Aᵢx‖ > c (`model_flow_contDiffAt`, from `quadratic_flow_contDiffAt` and `clip_contDiffAt`), since the extended gradient has norm at least ‖uᵢ + Aᵢx‖. The decay is `model_decay`: θ = exp(−s₀T), where s₀ > 0 is the lower bound of `model_rate_lower` for the rate σ of `model_flow_snd` on the ball of radius ‖w₀‖ + 1 + cT; this ball contains Φ t w for 0 ≤ t ≤ T and ‖w − w₀‖ < 1 because the field is bounded by c (`clippedFlow_norm_le`, `flow_norm_sub_le`), and `snd_decay` gives the bound. The attraction of the extended orbit is `model_attracting`. For the eight losses every gradient is strictly clipped on ‖x‖ ≤ 2η (`eight_saturated`, from `wide_saturated`), and the three-dimensional orbit lies in ‖x‖ ≤ η (`eight_orbit_ball`: the orbit of `eight_hyperbolic`, which lies in the annulus, written in V ℝ as in `eight_orbit_hyperbolic`), so `model_hyperbolic` applies with r = η and R = 2η (`eight_model_hyperbolic`). For the ten losses with M ≥ `tenThreshold c η l` every gradient is strictly clipped on ‖x‖ ≤ 2η as well (`ten_saturated`: the eight gradients by `eight_saturated`, the pair B_bal x ± Me₃ by `pair_saturated`, since M ≥ c + ‖B_bal‖(η + 1) + 1 and 2η ≤ η + 1), the orbit of `tenloss_hyperbolic` lies in ‖x‖ ≤ η (`ten_orbit_ball`), and all coefficients `tenKappa c l` are positive for λ above the threshold λ₀ of `mean_isotropy`, so `model_hyperbolic` applies again (`ten_model_hyperbolic`). The orbit on E is the pull-back by the isometry L (`attracting_conj`, and `hyperbolic_conj` from `hyperbolic_map`). The statements differ from the paper as follows. (i) The conclusion is the definition: the characteristic polynomial of the derivative of the time-T map at γ(0) is (X − 1)q with all complex roots of q in the open unit disc. The factorization (X − 1)(X − μ)(X − ν)(X − λ)^(d − 3) and the identification of λ with the paper's multiplier exp(−∫₀ᵀ σ(γ(t), 0) dt) of the added coordinates are not stated. Inside `block_hyperbolic` the polynomial is q₃(X − λ)^(d − 3), with (X − 1)q₃ the polynomial of the three-dimensional orbit and some real λ with |λ| ≤ θ (`block_spectrum`). (ii) For Theorem 1(3), λ₀ = 4(BM₀ − 2c)/(5(B − 1)) with M₀ = 2c(a² + 3) and M = `tenThreshold c η l` are those of `mean_isotropy` (item (iii) of section [Dimensions above three](#dimensions-above-three)), and the three-dimensional orbit is the one of the direct route (item (v) of section [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form)). (iii) As in section [Dimensions above three](#dimensions-above-three), the losses on E are the model losses conjugated by an isometry L that the statement does not specify, the linear terms of the added pair are ±Me for the unit vector e = L⁻¹(e₃, 0) (±Mx₃ on ℝ^d), the eight linear terms and Hessians on ℝ^d are existential, and the theorems include dim E = 3. (iv) The theorems of this section import Clipping.BlockSpectrum and, through Clipping.HyperbolicTen, Clipping.ODELocal. No statement is conditional.
+Theorem 1(2) and Theorem 1(3) in every dimension at least three with hyperbolicity in the spectrum form of section [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form). `sharpness_hyperbolic`, for every finite-dimensional real inner product space E with 3 ≤ dim E, and `sharpness_euclidean_hyperbolic`, on ℝ^d for every d ≥ 3, have the conjuncts of `sharpness` and `sharpness_euclidean` with the orbit conjunct strengthened: one periodic orbit γ with period T is both an `AttractingPeriodicOrbit` and a `HyperbolicAttractingOrbit` of the field of equation (1). `mean_isotropy_hyperbolic` and `mean_isotropy_euclidean_hyperbolic` have the conjuncts of `mean_isotropy` and `mean_isotropy_euclidean` with both orbit conjuncts, for the eight losses and for the ten losses, strengthened in the same way. The losses are those of `sharpness` and `mean_isotropy`: the losses of dimension three with the identity block appended on Z (κ = 2c for the eight losses and κ = 5λ − 8c for the added pair), written on E by a linear isometry. The proof applies `block_hyperbolic` of Clipping.BlockSpectrum, a general theorem with no clipping-specific content: if F on X × Z (2-norm, X and Z finite-dimensional) is globally Lipschitz with flow Φ, F(x, 0) = (G(x), 0), F commutes with id × R for every linear isometry R of Z onto Z, γ is a hyperbolic attracting periodic orbit of G with period T, Φ T is differentiable at (γ(0), 0), and ‖(Φ T w)₂‖ ≤ θ‖w₂‖ for w near (γ(0), 0) with 0 ≤ θ < 1, then t ↦ (γ(t), 0) is a hyperbolic attracting periodic orbit of F with period T. This section checks these hypotheses for the field of equation (1) of the extended quadratic losses (x, z) ↦ ⟨uᵢ, x⟩ + ½⟨x, Aᵢx⟩ + ½κᵢ‖z‖² with κᵢ > 0 (`model_hyperbolic`). The identity F(x, 0) = (G(x), 0) is `model_flow_zero`. The symmetry is `model_flow_isometry`: the extended gradient at (x, Rz) is (uᵢ + Aᵢx, κᵢRz), which has the same norm as (uᵢ + Aᵢx, κᵢz), so the clipping factors agree. Differentiability of the time-T map at (γ(0), 0) is `model_time_map`, through `ball_flow_hasFDerivAt` on the ball ‖w‖ < R of X × Z: the solution through (γ(0), 0) is (γ(t), 0) by uniqueness of solutions, and the extended field is smooth at every point (x, z) at which all gradients uᵢ + Aᵢx are strictly clipped, ‖uᵢ + Aᵢx‖ > c (`model_flow_contDiffAt`, from `quadratic_flow_contDiffAt` and `clip_contDiffAt`), since the extended gradient has norm at least ‖uᵢ + Aᵢx‖. The decay is `model_decay`: θ = exp(−s₀T), where s₀ > 0 is the lower bound of `model_rate_lower` for the rate σ of `model_flow_snd` on the ball of radius ‖w₀‖ + 1 + cT; this ball contains Φ t w for 0 ≤ t ≤ T and ‖w − w₀‖ < 1 because the field is bounded by c (`clippedFlow_norm_le`, `flow_norm_sub_le`), and `snd_decay` gives the bound. The attraction of the extended orbit is `model_attracting`. For the eight losses every gradient is strictly clipped on ‖x‖ ≤ 2η (`eight_saturated`, from `wide_saturated`), and the three-dimensional orbit lies in ‖x‖ ≤ η (`eight_orbit_ball`: the orbit of `eight_hyperbolic`, which lies in the annulus, written in V ℝ as in `eight_orbit_hyperbolic`), so `model_hyperbolic` applies with r = η and R = 2η (`eight_model_hyperbolic`). For the ten losses with M ≥ `tenThreshold c η l` every gradient is strictly clipped on ‖x‖ ≤ 2η as well (`ten_saturated`: the eight gradients by `eight_saturated`, the pair B_bal x ± Me₃ by `pair_saturated`, since M ≥ c + ‖B_bal‖(η + 1) + 1 and 2η ≤ η + 1), the orbit of `tenloss_hyperbolic` lies in ‖x‖ ≤ η (`ten_orbit_ball`), and all coefficients `tenKappa c l` are positive for λ above the threshold λ₀ of `mean_isotropy`, so `model_hyperbolic` applies again (`ten_model_hyperbolic`). The orbit on E is the pull-back by the isometry L (`attracting_conj`, and `hyperbolic_conj` from `hyperbolic_map`). The statements differ from the paper as follows. (i) The conclusion is the definition: the characteristic polynomial of the derivative of the time-T map at γ(0) is (X − 1)q with all complex roots of q in the open unit disc. The factorization (X − 1)(X − μ)(X − ν)(X − λ)^(d − 3) and the identification of λ with the paper's multiplier exp(−∫₀ᵀ σ(γ(t), 0) dt) of the added coordinates are proved below in `added_cycle`, `eight_factored` and `ten_factored`. Inside `block_hyperbolic` the polynomial is q₃(X − λ)^(d − 3), with (X − 1)q₃ the polynomial of the three-dimensional orbit and some real λ with |λ| ≤ θ (`block_spectrum`). (ii) For Theorem 1(3), λ₀ = 4(BM₀ − 2c)/(5(B − 1)) with M₀ = 2c(a² + 3) and M = `tenThreshold c η l` are those of `mean_isotropy` (item (iii) of section [Dimensions above three](#dimensions-above-three)), and the three-dimensional orbit is the one of the direct route (item (v) of section [Hyperbolicity in the spectrum form](#hyperbolicity-in-the-spectrum-form)). (iii) As in section [Dimensions above three](#dimensions-above-three), the losses on E are the model losses conjugated by an isometry L that the statement does not specify, the linear terms of the added pair are ±Me for the unit vector e = L⁻¹(e₃, 0) (±Mx₃ on ℝ^d), the eight linear terms and Hessians on ℝ^d are existential, and the theorems include dim E = 3. (iv) The theorems of this section import Clipping.BlockSpectrum and, through Clipping.HyperbolicTen, Clipping.ODELocal. No statement is conditional.
 
 ```lean
 -- Clipping.HyperbolicDim
@@ -7313,7 +7323,1436 @@ theorem mean_isotropy_euclidean_hyperbolic {d : ℕ} (hd : 3 ≤ d) {B c : ℝ} 
             clippedFlow c f x₀ = 0
 ```
 
-## Not formalized
+## Variational equation of the added block
 
-- **Dynamics above the threshold.** Besides the drift bounds and signs of Proposition 3 and the field identities (tangency, oddness, saturation), the following are proved for every 0 < η ≤ 10⁻¹⁰. The eight-loss flow has unique global solutions at every cap, and the plane x₃ = 0 is invariant. The annulus 𝒜η is forward invariant for the doubled flow at cap 1/2, where the clockwise angular speed stays above 0.4η, for the flow at every cap c ≤ 1/2, and for the flow with losses multiplied by 2c at every cap c > 0. The scalar equation dℓ/dθ = ηP/Q is solved on the strip; its one-turn map is a self-map of the strip and a contraction with rate exp(−πη/5), with difference quotients in [exp(−100πη), exp(−πη/5)] and a unique fixed point. The time change dθ/dt = ηQ turns the periodic solution into a nonconstant periodic orbit of each of these flows in 𝒜η with minimal period T, lying strictly inside 𝒜η. Every trajectory of these flows starting in 𝒜η approaches this orbit at the explicit rate η log 5 · exp(−η²kt/25), where k is the speed relative to Fη (k = c at cap c), and every periodic trajectory starting in 𝒜η lies on it. The multiplier formula exp(∫₀^{2π} ∂ℓ(ηP/Q) dθ) ∈ (0,1) holds for the derivative of the one-turn map within the strip. Off the plane, the derivative of the field at every point of 𝒜η preserves the plane x₃ = 0 and maps e₃ to −cλ(x)e₃ with λ(x) ≥ (a² − 486η)/(1 + 11η) > 4, so along the orbit the vertical variational equation decouples and contracts, and the vertical multiplier exp(−c∫₀ᵀ λ(γ(t)) dt) lies in (0, exp(−4cT)]. Every trajectory of these flows starting in N = {η/5 ≤ ‖x′‖, ‖x‖ ≤ η, |x₃| ≤ η³/1000} stays in N, satisfies |x₃(t)| ≤ |x₃(0)|e^{−4ct}, and comes within (η log 5 + 2|x₃(0)|) exp(−η²ct/600) of the orbit; N contains a tube of positive (not explicit) radius around the orbit. Hyperbolicity is proved in the spectrum form: the time-T map of the flow is differentiable at γ(0) and the characteristic polynomial of its derivative is (X − 1)(X − μ)(X − ν), with μ ∈ (0, 1) the derivative of the one-turn map at its fixed point and ν ∈ (0, 1) the vertical multiplier (`eight_hyperbolic`, `sharpness_three_hyperbolic`). The extension to every dimension d ≥ 3 by the identity block of Section 3.4 is proved (`sharpness`, `sharpness_hyperbolic` and their forms on ℝ^d), so Theorem 1(2) holds as one statement for every d ≥ 3, every B > K∗ and every c > 0. Still missing: (a) the paper's definition of hyperbolicity through the return map of a local section transverse to the orbit, and its equivalence with the spectrum of the derivative of the time-T map as a general theorem; the planar eigenvalue is identified with the derivative of the return map only on the radial section inside the invariant plane x₃ = 0, with an explicit return time, and no section transverse to the orbit in the whole space with an implicit return time is constructed; (b) in dimensions above three the eigenvalue λ of the added coordinates is shown to be real with |λ| ≤ exp(−s₀T) < 1, where s₀ > 0 bounds the contraction rate of the added coordinates from below near the orbit, but it is not identified with exp(−∫₀ᵀ σ(γ(t), 0) dt), the multiplier of the paper's variational equation ż = −(∑_U ‖g_U‖⁻¹/8)z, and the factorization (X − 1)(X − μ)(X − ν)(X − λ)^(d − 3) is not stated; (c) orbital stability with a bound proportional to the initial distance to the orbit, and asymptotic phase: the attraction bounds are uniform on a tube around the orbit, and for d > 3 their constants are not explicit; (d) forward invariance of the annulus for the unit flow Fη itself, outside the clipped formulation.
-- **The ten-loss construction.** Theorem 1(3) is proved for every dimension d ≥ 3, every B > K∗ and every c > 0 as one statement (`mean_isotropy_hyperbolic`, `mean_isotropy_euclidean_hyperbolic`; in dimension three with explicit multipliers, `mean_isotropy_three_hyperbolic`), by a direct route that differs from the paper's return-map argument (sections "Shifted planar dynamics" and "Persistence of the ten-loss orbit"). In dimension three the pieces are as follows. For every cap c > 0, every 0 < η ≤ 10⁻¹⁰ and every λ, and for all M at least the explicit threshold `tenThreshold c η l`, `tenloss_orbit` gives a nonconstant periodic solution of the ten-loss flow in the plane x₃ = 0 with minimal period, strictly inside the annulus, attracting the annulus and the explicit neighbourhood {η/5 ≤ ‖x′‖, ‖x‖ ≤ η, |x₃| ≤ η³/1000} with exponential rates, with planar multiplier (derivative of the one-turn map of the shifted polar equation) in [exp(−100πη), exp(−πη/5)] and vertical multiplier in (0, exp(−3(8/10)cT)]. The ten losses are identified with their gradients and with equation (1) (`tenloss_equation`, `tenloss_solutions`), and `tenloss_instance` gives positive definiteness of B_bal, its condition number below B and the mean Hessian λI when λ satisfies (balance); `tenloss_orbit` itself holds for every λ. Hyperbolicity in the spectrum form is proved as for the eight losses (`tenloss_hyperbolic`: the characteristic polynomial of the derivative of the time-T map at γ(0) is (X − 1)(X − μ)(X − ν), with μ the derivative of the shifted one-turn map at its fixed point), and the identity block gives every dimension d ≥ 3, where B_bal is formed in the whole space and (balance) is used with m₀ = 2c. Still missing: the paper's own route (smooth dependence of flows on M, a transverse section with implicit return time, C¹ convergence of return maps as M → ∞, the implicit function theorem on the section), so M is chosen for each λ at or above an explicit threshold and nothing is stated about the orbits as M → ∞; and items (a) to (c) of the previous bullet, which apply to the ten-loss orbit in the same way.
+[Clipping.AddedBlock](Clipping/AddedBlock.lean)
+
+Section 3.4. At a strictly saturated point (x,0), σ(x) = ∑ᵢ cκᵢ/(N‖uᵢ+Aᵢx‖), where N is the number of losses. The field derivative acts on every (0,z) by −σ(x). The solution with initial vector (0,z) is exp(−∫₀ᵗ σ(γ(s)) ds) times that vector. The proof of `added_cycle` applies the variational identity and the product characteristic polynomial formula. The assumptions on the base orbit and the ball are explicit. Both instances follow in the next section.
+
+```lean
+variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup Z] [InnerProductSpace ℝ Z]
+  {ι : Type*} [Fintype ι] {c : ℝ} {u : ι → E} {A : ι → E →L[ℝ] E} {κ : ι → ℝ}
+def addedRate (c : ℝ) (u : ι → E) (A : ι → E →L[ℝ] E) (κ : ι → ℝ) (x : E) : ℝ :=
+  ∑ i, 1 / (Fintype.card ι : ℝ) * (c / ‖u i + A i x‖ * κ i)
+def blockFactor (σ : ℝ → ℝ) (t : ℝ) : ℝ := Real.exp (-(∫ s in (0)..t, σ s))
+```
+
+### `blockFactor_deriv`
+
+Differentiate the scalar fundamental solution by the fundamental theorem of calculus.
+
+```lean
+theorem blockFactor_deriv {σ : ℝ → ℝ} (h : Continuous σ) (t : ℝ) :
+    HasDerivAt (blockFactor σ) (blockFactor σ t * -σ t) t
+```
+
+### `blockFactor_range`
+
+A continuous positive damping rate gives a multiplier strictly between zero and one.
+
+```lean
+theorem blockFactor_range {σ : ℝ → ℝ} (h : Continuous σ) (hp : ∀ t, 0 < σ t)
+    {T : ℝ} (hT : 0 < T) : blockFactor σ T ∈ Ioo (0 : ℝ) 1
+```
+
+```lean
+variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ Z]
+```
+
+### `added_field_deriv`
+
+Every added direction, including each extra basis vector, has the same rate.
+
+```lean
+theorem added_field_deriv (hc : 0 < c) (hA : ∀ i, IsSelfAdjoint (A i))
+    (κ : ι → ℝ) {x : E} (hs : ∀ i, c < ‖u i + A i x‖) (z : Z) :
+    fderiv ℝ (clippedFlow c fun i => quadraticLoss (toLp 2 (u i, (0 : Z)))
+      (blockOp (A i) (κ i))) (toLp 2 (x, 0)) (toLp 2 (0, z)) =
+        (-addedRate c u A κ x) • toLp 2 ((0 : E), z)
+```
+
+### `follow_flow`
+
+Uniqueness with the initial time fixed at zero.
+
+```lean
+theorem follow_flow {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+    {F : Y → Y} {K : ℝ≥0} (hF : LipschitzWith K F) {Φ : ℝ → Y → Y}
+    (hd : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) (h0 : ∀ x, Φ 0 x = x)
+    {γ : ℝ → Y} (hg : ∀ t, HasDerivAt γ (F (γ t)) t) (t : ℝ) : Φ t (γ 0) = γ t
+```
+
+```lean
+def transversePoly (μ ν lam : ℝ) (n : ℕ) : ℝ[X] :=
+  (X - C μ) * (X - C ν) * (X - C lam) ^ n
+structure FactoredCycle (F : E → E) (γ : ℝ → E) (T μ ν lam : ℝ) (n : ℕ) : Prop where
+  att : AttractingPeriodicOrbit F γ T
+  lip : ∃ K : ℝ≥0, LipschitzWith K F
+  bound : ∃ b : ℝ, ∀ x, ‖F x‖ ≤ b
+  smooth : ∃ r R : ℝ, r < R ∧ (∀ t, ‖γ t‖ ≤ r) ∧ ContDiffOn ℝ 1 F (Metric.ball 0 R)
+  rates : μ ∈ Ioo (0 : ℝ) 1 ∧ ν ∈ Ioo (0 : ℝ) 1 ∧ lam ∈ Ioo (0 : ℝ) 1
+  mono : ∃ Φ : ℝ → E → E, (∀ x, Φ 0 x = x) ∧
+    (∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) ∧
+    ∃ D : E →L[ℝ] E, HasFDerivAt (Φ T) D (γ 0) ∧
+      LinearMap.charpoly (D : E →ₗ[ℝ] E) = (X - C 1) * transversePoly μ ν lam n
+```
+
+### `added_cycle`
+
+Factorization in the whole space, including the zero-dimensional extra block.
+
+```lean
+theorem added_cycle [Nonempty ι] (hc : 0 < c) (hA : ∀ i, IsSelfAdjoint (A i))
+    (hκ : ∀ i, 0 < κ i) {γ : ℝ → E} {T μ ν r R : ℝ}
+    (ha : AttractingPeriodicOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T)
+    (hr : r < R) (hb : ∀ t, ‖γ t‖ ≤ r)
+    (hs : ∀ x : E, ‖x‖ < R → ∀ i, c < ‖u i + A i x‖)
+    (hm : μ ∈ Ioo (0 : ℝ) 1) (hn : ν ∈ Ioo (0 : ℝ) 1)
+    {Ψ : ℝ → E → E} (h0 : ∀ x, Ψ 0 x = x)
+    (hd : ∀ t x, HasDerivAt (fun s => Ψ s x)
+      (clippedFlow c (fun i => quadraticLoss (u i) (A i)) (Ψ t x)) t)
+    {D : E →L[ℝ] E} (hD : HasFDerivAt (Ψ T) D (γ 0))
+    (hp : LinearMap.charpoly (D : E →ₗ[ℝ] E) = (X - C 1) * ((X - C μ) * (X - C ν))) :
+    FactoredCycle (clippedFlow c fun i => quadraticLoss (toLp 2 (u i, (0 : Z)))
+      (blockOp (A i) (κ i))) (fun t => toLp 2 (γ t, (0 : Z))) T μ ν
+      (Real.exp (-(∫ s in (0)..T, addedRate c u A κ (γ s)))) (Module.finrank ℝ Z)
+```
+
+## Exact model multipliers
+
+[Clipping.ModelFactors](Clipping/ModelFactors.lean)
+
+Section 3.4. Each model theorem keeps the radial derivative μ, the vertical multiplier ν and the integral formula for the added multiplier λ on the same orbit. The characteristic polynomial in `FactoredCycle.mono` is (X − 1)(X − μ)(X − ν)(X − λ)ⁿ for n = dim Z. The exponent is zero in dimension three. The eight-loss scaling gives κᵢ = 2c and gradients 2c gᵢ, hence σ = c∑ᵢ‖gᵢ‖⁻¹/8. In the doubled convention c = 1. The ten-loss theorem uses `tenKappa` and its stated positivity hypothesis.
+
+```lean
+variable {Z : Type*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
+```
+
+### `eight_factored`
+
+Orbit and exact factors for the eight losses in the product model.
+
+```lean
+theorem eight_factored {c η : ℝ} (hc : 0 < c) (hη : 0 < η) (hcap : η ≤ cap) :
+    ∃ γ : ℝ → V ℝ, ∃ T : ℝ, ∃ ℓ₀ μ ν : ℝ, oneTurn η ℓ₀ = ℓ₀ ∧ γ 0 = toLp 2 (polarPoint η ℓ₀) ∧
+        HasDerivAt (oneTurn η) μ ℓ₀ ∧ 0 < μ ∧ μ < 1 ∧
+        ν = Real.exp (-(c * ∫ t in (0)..T, verticalRate η (ofLp (γ t)))) ∧ 0 < ν ∧ ν < 1 ∧
+        FactoredCycle (clippedFlow c fun i =>
+          quadraticLoss (toLp 2 (eightU c i, (0 : Z))) (blockOp (eightA c η i) (2 * c)))
+          (fun t => toLp 2 (γ t, (0 : Z))) T μ ν
+          (Real.exp (-(∫ s in (0)..T, addedRate c (eightU c) (eightA c η) (fun _ => 2 * c) (γ s))))
+          (Module.finrank ℝ Z)
+```
+
+### `ten_factored`
+
+Orbit and exact factors for the ten losses in the product model.
+
+```lean
+theorem ten_factored {c η l M : ℝ} (hc : 0 < c) (hη : 0 < η) (hcap : η ≤ cap)
+    (hM : tenThreshold c η l ≤ M) (hκ : ∀ i, 0 < tenKappa c l i) :
+    ∃ γ : ℝ → V ℝ, ∃ T : ℝ, ∃ ℓ₀ μ ν : ℝ, shiftTurn η (tenShift c η l M) ℓ₀ = ℓ₀ ∧ γ 0 = toLp 2 (polarPoint η ℓ₀) ∧
+        HasDerivAt (shiftTurn η (tenShift c η l M)) μ ℓ₀ ∧ 0 < μ ∧ μ < 1 ∧
+        ν = Real.exp (∫ t in (0)..T, fderiv ℝ (tenFlow c η l M) (ofLp (γ t)) verticalDir 2) ∧
+        0 < ν ∧ ν < 1 ∧
+        FactoredCycle (clippedFlow c fun i =>
+          quadraticLoss (toLp 2 (tenU c M i, (0 : Z))) (blockOp (tenA c η l i) (tenKappa c l i)))
+          (fun t => toLp 2 (γ t, (0 : Z))) T μ ν
+          (Real.exp (-(∫ s in (0)..T, addedRate c (tenU c M) (tenA c η l) (tenKappa c l) (γ s))))
+          (Module.finrank ℝ Z)
+```
+
+## Forward invariance for the unit field
+
+[Clipping.UnitAnnulus](Clipping/UnitAnnulus.lean)
+
+Proposition 3. The equations and conclusions use Fη without clipping. A comparison solution from the clipped field remains in the annulus. Uniqueness up to a putative first exit from the larger ball of radius 2η rules out that exit. Only derivatives at nonnegative times are required, including a two-sided derivative at zero.
+
+### `unit_forward`
+
+On the nonnegative half-line, a solution starting in the annulus exists, stays in the annulus and agrees there with every other global unit-field solution.
+
+```lean
+theorem unit_forward {η : ℝ} (hη : 0 < η) (hc : η ≤ cap) {x : Coord}
+    (hx : x ∈ planarAnnulus η) :
+    ∃ δ : ℝ → Coord, δ 0 = x ∧
+      (∀ t ≥ 0, HasDerivAt δ (unitField η (δ t)) t ∧ δ t ∈ planarAnnulus η) ∧
+      ∀ γ : ℝ → Coord, γ 0 = x → (∀ t ≥ 0, HasDerivAt γ (unitField η (γ t)) t) →
+        EqOn γ δ (Ici 0)
+```
+
+### `unit_annulus_invariant`
+
+Forward invariance and clockwise speed for the unit field itself.
+
+```lean
+theorem unit_annulus_invariant {η : ℝ} (hη : 0 < η) (hc : η ≤ cap) {γ : ℝ → Coord}
+    (hγ : ∀ t ≥ 0, HasDerivAt γ (unitField η (γ t)) t)
+    (h0 : γ 0 ∈ planarAnnulus η) (t : ℝ) (ht : 0 ≤ t) :
+    γ t ∈ planarAnnulus η ∧
+    0.4 * η * length3 (γ t) ^ 2 < γ t 1 * deriv γ t 0 - γ t 0 * deriv γ t 1
+```
+
+## Transverse linear algebra
+
+[Clipping.SectionLinear](Clipping/SectionLinear.lean)
+
+Section 3.4. For p = γ(0) and v = F(p) ≠ 0, the affine section is p + v⊥. The section tangent space is a submodule. The maps `along` and `across` split E into the flow line and this tangent space.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+def sectionThrough (p v : E) : Set E := {x | ⟪x - p, v⟫ = 0}
+def transverse (v : E) : Submodule ℝ E := (innerSL ℝ v).ker
+```
+
+### `transverse_iff`
+
+Membership in the tangent subspace is orthogonality to v.
+
+```lean
+theorem transverse_iff {v x : E} : x ∈ transverse v ↔ ⟪v, x⟫ = 0
+```
+
+```lean
+def along (v : E) : E →L[ℝ] ℝ := ⟪v, v⟫⁻¹ • innerSL ℝ v
+```
+
+### `along_self`
+
+The normalized functional takes value one on v.
+
+```lean
+theorem along_self {v : E} (hv : v ≠ 0) : along v v = 1
+```
+
+### `along_transverse`
+
+The functional annihilates the tangent space.
+
+```lean
+theorem along_transverse {v : E} (x : transverse v) : along v x = 0
+```
+
+### `section_iff`
+
+The affine section is the zero set of the translated functional.
+
+```lean
+theorem section_iff {v p x : E} (hv : v ≠ 0) :
+    x ∈ sectionThrough p v ↔ along v (x - p) = 0
+```
+
+```lean
+def across {v : E} (hv : v ≠ 0) : E →L[ℝ] transverse v :=
+  (ContinuousLinearMap.id ℝ E - (along v).smulRight v).codRestrict (transverse v) fun x => by
+    change x - along v x • v ∈ transverse v
+    rw [transverse_iff, inner_sub_right, real_inner_smul_right]
+    change ⟪v, x⟫ - (⟪v, v⟫⁻¹ * ⟪v, x⟫) * ⟪v, v⟫ = 0
+    field_simp [inner_self_ne_zero.mpr hv]
+    ring
+```
+
+### `across_val`
+
+Formula for the projection onto the tangent space.
+
+```lean
+theorem across_val {v : E} (hv : v ≠ 0) (x : E) :
+    (across hv x : E) = x - along v x • v
+```
+
+### `across_self`
+
+The projection kills the flow vector.
+
+```lean
+theorem across_self {v : E} (hv : v ≠ 0) : across hv v = 0
+```
+
+### `across_transverse`
+
+The projection fixes every tangent vector.
+
+```lean
+theorem across_transverse {v : E} (hv : v ≠ 0) (x : transverse v) : across hv x = x
+```
+
+```lean
+def sectionSplit {v : E} (hv : v ≠ 0) : E ≃ₗ[ℝ] ℝ × transverse v where
+  toLinearMap := (along v).toLinearMap.prod (across hv).toLinearMap
+  invFun q := q.1 • v + q.2
+  left_inv x := by
+    change along v x • v + (across hv x : E) = x
+    rw [across_val]; abel
+  right_inv := by
+    rintro ⟨a, x⟩
+    change (along v (a • v + (x : E)), across hv (a • v + (x : E))) = (a, x)
+    simp only [map_add, map_smul, along_self hv, across_self hv, along_transverse,
+      across_transverse, smul_zero, zero_add, add_zero, smul_eq_mul, mul_one]
+variable [FiniteDimensional ℝ E]
+```
+
+### `section_charpoly`
+
+A fixed flow vector and the transverse derivative determine the characteristic polynomial. The first row may contain arbitrary shear.
+
+```lean
+theorem section_charpoly {v : E} (hv : v ≠ 0) (D : E →L[ℝ] E)
+    (A : transverse v →L[ℝ] transverse v) (hf : D v = v)
+    (ha : ∀ x : transverse v, across hv (D x) = A x) :
+    LinearMap.charpoly (D : E →ₗ[ℝ] E) = (X - C 1) *
+      LinearMap.charpoly (A : transverse v →ₗ[ℝ] transverse v)
+```
+
+## Implicit section return
+
+[Clipping.SectionReturn](Clipping/SectionReturn.lean)
+
+Section 3.4. `ContDiffAt.implicitFunction` uses Mathlib’s strict-derivative product-domain implicit function theorem. The derivative in time of the normalized section equation is 1. The germ at (p,T) gives a C¹ crossing time and a C¹ landing on the section. The time is the locally unique branch near T. No claim concerns the first hit of the entire unbounded hyperplane. Projection eliminates the derivative of the return time. The characteristic polynomial identity applies independently of the clipping construction.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  {p v : E} {T : ℝ}
+```
+
+### `implicit_crossing`
+
+The product-domain implicit function theorem for a transverse crossing. The parameter may include both the starting point and parameters of the field.
+
+```lean
+theorem implicit_crossing {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    [FiniteDimensional ℝ Y] {a : Y} {g : Y × ℝ → E}
+    (hv : v ≠ 0) (hg : ContDiffAt ℝ 1 g (a, T)) (h0 : g (a, T) = p)
+    (ht : HasDerivAt (fun t => g (a, t)) v T) :
+    ∃ (τ : Y → ℝ) (L : Y → transverse v),
+      τ a = T ∧ L a = 0 ∧ ContDiffAt ℝ 1 τ a ∧ ContDiffAt ℝ 1 L a ∧
+      (∀ᶠ y in 𝓝 a, g (y, τ y) = p + (L y : E)) ∧
+      ∀ᶠ q : Y × ℝ in 𝓝 (a, T), g q ∈ sectionThrough p v ↔ τ q.1 = q.2
+```
+
+```lean
+def poincareMap (p : E) (L : E → transverse v) (x : transverse v) : transverse v :=
+  L (p + (x : E))
+structure SectionReturn (Φ : ℝ → E → E) (p v : E) (T : ℝ)
+    (τ : E → ℝ) (L : E → transverse v) : Prop where
+  regular : v ≠ 0
+  time : τ p = T
+  fixed : L p = 0
+  timeC1 : ContDiffAt ℝ 1 τ p
+  landC1 : ContDiffAt ℝ 1 L p
+  lands : ∀ᶠ y in 𝓝 p, Φ (τ y) y = p + (L y : E)
+  unique : ∀ᶠ q : E × ℝ in 𝓝 (p, T), Φ q.2 q.1 ∈ sectionThrough p v ↔ τ q.1 = q.2
+variable {Φ : ℝ → E → E} {τ : E → ℝ} {L : E → transverse v}
+```
+
+### `poincare_local`
+
+In centered coordinates P fixes zero, is C¹ there and agrees locally with the flow at the return time.
+
+```lean
+theorem poincare_local (h : SectionReturn Φ p v T τ L) :
+    poincareMap p L 0 = 0 ∧ ContDiffAt ℝ 1 (poincareMap p L) 0 ∧
+    ∀ᶠ x : transverse v in 𝓝 0,
+      Φ (τ (p + (x : E))) (p + (x : E)) = p + (poincareMap p L x : E)
+```
+
+### `poincare_deriv`
+
+Chain rule on the section. Projection kills the return-time derivative.
+
+```lean
+theorem poincare_deriv (h : SectionReturn Φ p v T τ L) {D : E →L[ℝ] E}
+    (hd : HasFDerivAt (fun q : ℝ × E => Φ q.1 q.2)
+      ((ContinuousLinearMap.fst ℝ ℝ E).smulRight v + D ∘L ContinuousLinearMap.snd ℝ ℝ E)
+      (T, p)) (x : transverse v) :
+    across h.regular (D x) = fderiv ℝ (poincareMap p L) 0 x
+```
+
+```lean
+variable [FiniteDimensional ℝ E]
+```
+
+### `poincare_charpoly`
+
+General characteristic polynomial identity for a local return.
+
+```lean
+theorem poincare_charpoly (h : SectionReturn Φ p v T τ L) {D : E →L[ℝ] E}
+    (hd : HasFDerivAt (fun q : ℝ × E => Φ q.1 q.2)
+      ((ContinuousLinearMap.fst ℝ ℝ E).smulRight v + D ∘L ContinuousLinearMap.snd ℝ ℝ E)
+      (T, p)) (hf : D v = v) :
+    LinearMap.charpoly (D : E →ₗ[ℝ] E) = (X - C 1) *
+      LinearMap.charpoly (fderiv ℝ (poincareMap p L) 0 : transverse v →ₗ[ℝ] transverse v)
+```
+
+### `ball_flow_C1`
+
+Joint C¹ regularity on a neighbourhood of a given orbit segment's endpoint in time and starting point, obtained by localizing the vector field.
+
+```lean
+theorem ball_flow_C1 {F : E → E} {K : ℝ≥0} (hF : LipschitzWith K F)
+    (hΦ : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) (h0 : ∀ x, Φ 0 x = x)
+    {r R : ℝ} (hsm : ContDiffOn ℝ 1 F (Metric.ball 0 R)) (hr : r < R) (hT : 0 ≤ T)
+    (hseg : ∀ t ∈ Icc 0 T, Φ t p ∈ Metric.closedBall 0 r) :
+    ContDiffAt ℝ 1 (fun q : ℝ × E => Φ q.1 q.2) (T, p)
+```
+
+### `cycle_regular`
+
+The nontriviality clause in the definition of the orbit excludes a zero field.
+
+```lean
+theorem cycle_regular {F : E → E} {γ : ℝ → E} {K : ℝ≥0} (hF : LipschitzWith K F)
+    (ha : AttractingPeriodicOrbit F γ T) : F (γ 0) ≠ 0
+```
+
+```lean
+def returnLinear (p : E) (L : E → transverse v) : Module.End ℝ (transverse v) :=
+  (fderiv ℝ (poincareMap p L) 0).toLinearMap
+```
+
+### `return_spectrum`
+
+For a closed trajectory, divide out exactly the neutral factor.
+
+```lean
+theorem return_spectrum {F : E → E} {γ : ℝ → E} {K : ℝ≥0} (hF : LipschitzWith K F)
+    (ha : AttractingPeriodicOrbit F γ T)
+    (hΦ : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) (h0 : ∀ x, Φ 0 x = x)
+    {r R : ℝ} (hsm : ContDiffOn ℝ 1 F (Metric.ball 0 R)) (hr : r < R)
+    (hb : ∀ t, ‖γ t‖ ≤ r) {D : E →L[ℝ] E} (hD : HasFDerivAt (Φ T) D (γ 0))
+    {q : ℝ[X]} (hq : LinearMap.charpoly (D : E →ₗ[ℝ] E) = (X - C 1) * q) :
+    ∃ (τ : E → ℝ) (L : E → transverse (F (γ 0))),
+      SectionReturn Φ (γ 0) (F (γ 0)) T τ L ∧ (returnLinear (γ 0) L).charpoly = q
+```
+
+## Spectrum of the section derivative
+
+[Clipping.ReturnSpectrum](Clipping/ReturnSpectrum.lean)
+
+The neutral factor cancels once. The roots of the remaining polynomial over ℂ are real and strictly between 0 and 1. Real eigenvalues are stated as an equivalence, allowing coincident factors. The exact factors and regularity transport by a linear isometry.
+
+```lean
+variable {E M : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [NormedAddCommGroup M] [InnerProductSpace ℝ M]
+  [FiniteDimensional ℝ M] {T μ ν lam : ℝ} {n : ℕ}
+```
+
+### `transverse_eigenvalues`
+
+The real eigenvalues of a derivative with the displayed factorization. The third alternative contributes only in dimensions above three.
+
+```lean
+theorem transverse_eigenvalues {Y : Type*} [AddCommGroup Y] [Module ℝ Y]
+    [FiniteDimensional ℝ Y] {D : Module.End ℝ Y}
+    (h : D.charpoly = transversePoly μ ν lam n) (a : ℝ) :
+    D.HasEigenvalue a ↔ a = μ ∨ a = ν ∨ (a = lam ∧ 0 < n)
+```
+
+### `transverse_roots`
+
+Every complex root is the image of a real number in (0,1).
+
+```lean
+theorem transverse_roots (hμ : μ ∈ Ioo (0 : ℝ) 1) (hν : ν ∈ Ioo (0 : ℝ) 1)
+    (hl : lam ∈ Ioo (0 : ℝ) 1) (z : ℂ)
+    (hz : ((transversePoly μ ν lam n).map (algebraMap ℝ ℂ)).IsRoot z) :
+    ∃ a : ℝ, a ∈ Ioo (0 : ℝ) 1 ∧ z = a
+```
+
+### `factored_conj`
+
+All data for a factored orbit pull back together.
+
+```lean
+theorem factored_conj (L : E ≃ₗᵢ[ℝ] M) {F : M → M} {γ : ℝ → M}
+    (h : FactoredCycle F γ T μ ν lam n) :
+    FactoredCycle (fun x => L.symm (F (L x))) (fun t => L.symm (γ t)) T μ ν lam n
+```
+
+### `extra_dimension`
+
+The extra dimension in any isometric realization is exactly d minus three.
+
+```lean
+theorem extra_dimension (L : E ≃ₗᵢ[ℝ] WithLp 2 (V ℝ × M)) :
+    Module.finrank ℝ M = Module.finrank ℝ E - 3
+```
+
+```lean
+variable {F : E → E} {γ : ℝ → E}
+def PoincareAttractingOrbit (F : E → E) (γ : ℝ → E) (T : ℝ) : Prop :=
+  AttractingPeriodicOrbit F γ T ∧
+  ∃ Φ : ℝ → E → E, (∀ x, Φ 0 x = x) ∧
+    (∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) ∧
+    ∃ (τ : E → ℝ) (L : E → transverse (F (γ 0))),
+      SectionReturn Φ (γ 0) (F (γ 0)) T τ L ∧
+      (∀ z : ℂ, ((returnLinear (γ 0) L).charpoly.map (algebraMap ℝ ℂ)).IsRoot z → ‖z‖ < 1) ∧
+      ∃ μ ν lam : ℝ, μ ∈ Ioo (0 : ℝ) 1 ∧ ν ∈ Ioo (0 : ℝ) 1 ∧ lam ∈ Ioo (0 : ℝ) 1 ∧
+        (returnLinear (γ 0) L).charpoly = transversePoly μ ν lam (Module.finrank ℝ E - 3) ∧
+        ∀ a : ℝ, (returnLinear (γ 0) L).HasEigenvalue a ↔
+          a = μ ∨ a = ν ∨ (a = lam ∧ 3 < Module.finrank ℝ E)
+```
+
+### `factored_return`
+
+The same orbit, with the same multipliers, admits the paper's return map.
+
+```lean
+theorem factored_return (h : FactoredCycle F γ T μ ν lam n) :
+    ∃ Φ : ℝ → E → E, (∀ x, Φ 0 x = x) ∧
+      (∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) ∧
+      ∃ (τ : E → ℝ) (L : E → transverse (F (γ 0))),
+        SectionReturn Φ (γ 0) (F (γ 0)) T τ L ∧
+        (returnLinear (γ 0) L).charpoly = transversePoly μ ν lam n
+```
+
+### `factored_poincare`
+
+A factored cycle with n = dim E − 3 has the section hyperbolicity and the exact eigenvalues recorded in `PoincareAttractingOrbit`.
+
+```lean
+theorem factored_poincare (h : FactoredCycle F γ T μ ν lam (Module.finrank ℝ E - 3)) :
+    PoincareAttractingOrbit F γ T
+```
+
+## Theorem 1 with a transverse return map
+
+[Clipping.PaperOrbit](Clipping/PaperOrbit.lean)
+
+Theorem 1(2) and (3). The hypotheses and quadratic conclusions are those of the corresponding spectrum statements. Each orbit now carries a C¹ section, the spectrum of its return map and the factored time-T derivative. Apply `paper_orbit_phase` to each `PaperOrbit` witness for the stronger uniform estimate below.
+
+```lean
+def PaperOrbit {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (F : E → E) (γ : ℝ → E) (T : ℝ) : Prop :=
+  PoincareAttractingOrbit F γ T ∧
+  ∃ μ ν lam, FactoredCycle F γ T μ ν lam (Module.finrank ℝ E - 3)
+```
+
+### `model_paper_orbit`
+
+Transport the full conclusion from the product model, with the dimension of the extra block determined by the isometry.
+
+```lean
+theorem model_paper_orbit {Z E : Type*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z]
+    [FiniteDimensional ℝ Z] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (L : E ≃ₗᵢ[ℝ] WithLp 2 (V ℝ × Z))
+    {F : WithLp 2 (V ℝ × Z) → WithLp 2 (V ℝ × Z)} {γ : ℝ → WithLp 2 (V ℝ × Z)}
+    {T μ ν lam : ℝ} (h : FactoredCycle F γ T μ ν lam (Module.finrank ℝ Z)) :
+    PaperOrbit (fun x => L.symm (F (L x))) (fun t => L.symm (γ t)) T
+```
+
+```lean
+section Application
+variable {Z : Type*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+```
+
+### `sharpness_poincare_of_isometry`
+
+Theorem 1(2) under a chosen isometry, with a C¹ section return.
+
+```lean
+theorem sharpness_poincare_of_isometry (L : E ≃ₗᵢ[ℝ] WithLp 2 (V ℝ × Z)) {B c : ℝ}
+    (hB : K < B) (hc : 0 < c) :
+    (∀ i, IsSelfAdjoint (blockA L c (etaFor B) i) ∧ ∀ x, fderiv ℝ (_root_.gradient
+      (quadraticLoss (blockU L c i) (blockA L c (etaFor B) i))) x = blockA L c (etaFor B) i) ∧
+    (∃ m > 0, ∀ i, StrongConvexOn univ m
+      (quadraticLoss (blockU L c i) (blockA L c (etaFor B) i))) ∧
+    (∀ i μ, Module.End.HasEigenvalue (blockA L c (etaFor B) i : E →ₗ[ℝ] E) μ → 0 < μ) ∧
+    (∀ i μ ν, Module.End.HasEigenvalue (blockA L c (etaFor B) i : E →ₗ[ℝ] E) μ →
+      Module.End.HasEigenvalue (blockA L c (etaFor B) i : E →ₗ[ℝ] E) ν → μ < B * ν) ∧
+    (∃ γ T, AttractingPeriodicOrbit
+        (clippedFlow c fun i => quadraticLoss (blockU L c i) (blockA L c (etaFor B) i)) γ T ∧
+      PaperOrbit
+        (clippedFlow c fun i => quadraticLoss (blockU L c i) (blockA L c (etaFor B) i)) γ T) ∧
+    ∃ x₀, (∀ x, x ≠ x₀ →
+        (1 / 8 : ℝ) * ∑ i, quadraticLoss (blockU L c i) (blockA L c (etaFor B) i) x₀ <
+        (1 / 8 : ℝ) * ∑ i, quadraticLoss (blockU L c i) (blockA L c (etaFor B) i) x) ∧
+      clippedFlow c (fun i => quadraticLoss (blockU L c i) (blockA L c (etaFor B) i)) x₀ = 0
+```
+
+### `mean_isotropy_poincare_of_isometry`
+
+Theorem 1(3) under a chosen isometry, with a C¹ section return.
+
+```lean
+theorem mean_isotropy_poincare_of_isometry (L : E ≃ₗᵢ[ℝ] WithLp 2 (V ℝ × Z)) {B c : ℝ}
+    (hB : K < B) (hc : 0 < c) :
+    ∃ l₀ : ℝ, ∀ l, l₀ < l → ∃ Bbal : E →L[ℝ] E,
+      Bbal = balanceOp ((1 / 8 : ℝ) • ∑ i, blockA L c (etaFor B) i) l ∧
+      ∃ (M : ℝ) (f : Fin 8 ⊕ Fin 2 → E → ℝ),
+        f = Sum.elim (fun i => quadraticLoss (blockU L c i) (blockA L c (etaFor B) i))
+          (fun j => quadraticLoss (![M, -M] j • L.symm (toLp 2 (tenAxis, 0))) Bbal) ∧
+        IsSelfAdjoint Bbal ∧
+        (∀ k x, fderiv ℝ (_root_.gradient (f k)) x =
+          Sum.elim (blockA L c (etaFor B)) (fun _ => Bbal) k) ∧
+        (∃ m > 0, ∀ k, StrongConvexOn univ m (f k)) ∧
+        (∀ μ, Module.End.HasEigenvalue (Bbal : E →ₗ[ℝ] E) μ → 0 < μ) ∧
+        (∀ μ ν, Module.End.HasEigenvalue (Bbal : E →ₗ[ℝ] E) μ →
+          Module.End.HasEigenvalue (Bbal : E →ₗ[ℝ] E) ν → μ < B * ν) ∧
+        (1 / 10 : ℝ) • (∑ i, blockA L c (etaFor B) i + (2 : ℝ) • Bbal) =
+          l • ContinuousLinearMap.id ℝ E ∧
+        (∃ γ T, AttractingPeriodicOrbit (clippedFlow c f) γ T ∧
+          PaperOrbit (clippedFlow c f) γ T) ∧
+        ∃ x₀, (∀ x, x ≠ x₀ → (1 / 10 : ℝ) * ∑ k, f k x₀ < (1 / 10 : ℝ) * ∑ k, f k x) ∧
+          clippedFlow c f x₀ = 0
+```
+
+```lean
+end Application
+```
+
+### `sharpness_poincare`
+
+Theorem 1(2) in any finite-dimensional inner product space of dimension at least three, with a C¹ section return.
+
+```lean
+theorem sharpness_poincare {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (hE : 3 ≤ Module.finrank ℝ E) {B c : ℝ} (hB : K < B) (hc : 0 < c) :
+    ∃ (u : Fin 8 → E) (A : Fin 8 → E →L[ℝ] E),
+      (∀ i, IsSelfAdjoint (A i) ∧
+        ∀ x, fderiv ℝ (_root_.gradient (quadraticLoss (u i) (A i))) x = A i) ∧
+      (∃ m > 0, ∀ i, StrongConvexOn univ m (quadraticLoss (u i) (A i))) ∧
+      (∀ i μ, Module.End.HasEigenvalue (A i : E →ₗ[ℝ] E) μ → 0 < μ) ∧
+      (∀ i μ ν, Module.End.HasEigenvalue (A i : E →ₗ[ℝ] E) μ →
+        Module.End.HasEigenvalue (A i : E →ₗ[ℝ] E) ν → μ < B * ν) ∧
+      (∃ γ T, AttractingPeriodicOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T ∧
+        PaperOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T) ∧
+      ∃ x₀, (∀ x, x ≠ x₀ → (1 / 8 : ℝ) * ∑ i, quadraticLoss (u i) (A i) x₀ <
+          (1 / 8 : ℝ) * ∑ i, quadraticLoss (u i) (A i) x) ∧
+        clippedFlow c (fun i => quadraticLoss (u i) (A i)) x₀ = 0
+```
+
+### `mean_isotropy_poincare`
+
+Theorem 1(3) in any finite-dimensional inner product space of dimension at least three, with a C¹ section return.
+
+```lean
+theorem mean_isotropy_poincare {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (hE : 3 ≤ Module.finrank ℝ E) {B c : ℝ} (hB : K < B) (hc : 0 < c) :
+    ∃ (u : Fin 8 → E) (A : Fin 8 → E →L[ℝ] E) (e : E), ‖e‖ = 1 ∧
+      (∀ i, IsSelfAdjoint (A i) ∧
+        ∀ x, fderiv ℝ (_root_.gradient (quadraticLoss (u i) (A i))) x = A i) ∧
+      (∃ m > 0, ∀ i, StrongConvexOn univ m (quadraticLoss (u i) (A i))) ∧
+      (∀ i μ, Module.End.HasEigenvalue (A i : E →ₗ[ℝ] E) μ → 0 < μ) ∧
+      (∀ i μ ν, Module.End.HasEigenvalue (A i : E →ₗ[ℝ] E) μ →
+        Module.End.HasEigenvalue (A i : E →ₗ[ℝ] E) ν → μ < B * ν) ∧
+      (∃ γ T, AttractingPeriodicOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T ∧
+        PaperOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T) ∧
+      (∃ x₀, (∀ x, x ≠ x₀ → (1 / 8 : ℝ) * ∑ i, quadraticLoss (u i) (A i) x₀ <
+          (1 / 8 : ℝ) * ∑ i, quadraticLoss (u i) (A i) x) ∧
+        clippedFlow c (fun i => quadraticLoss (u i) (A i)) x₀ = 0) ∧
+      ∃ l₀ : ℝ, ∀ l, l₀ < l → ∃ Bbal : E →L[ℝ] E,
+        Bbal = balanceOp ((1 / 8 : ℝ) • ∑ i, A i) l ∧
+        ∃ (M : ℝ) (f : Fin 8 ⊕ Fin 2 → E → ℝ),
+          f = Sum.elim (fun i => quadraticLoss (u i) (A i))
+            (fun j => quadraticLoss (![M, -M] j • e) Bbal) ∧
+          IsSelfAdjoint Bbal ∧
+          (∀ k x, fderiv ℝ (_root_.gradient (f k)) x = Sum.elim A (fun _ => Bbal) k) ∧
+          (∃ m > 0, ∀ k, StrongConvexOn univ m (f k)) ∧
+          (∀ μ, Module.End.HasEigenvalue (Bbal : E →ₗ[ℝ] E) μ → 0 < μ) ∧
+          (∀ μ ν, Module.End.HasEigenvalue (Bbal : E →ₗ[ℝ] E) μ →
+            Module.End.HasEigenvalue (Bbal : E →ₗ[ℝ] E) ν → μ < B * ν) ∧
+          (1 / 10 : ℝ) • (∑ i, A i + (2 : ℝ) • Bbal) = l • ContinuousLinearMap.id ℝ E ∧
+          (∃ γ T, AttractingPeriodicOrbit (clippedFlow c f) γ T ∧
+            PaperOrbit (clippedFlow c f) γ T) ∧
+          ∃ x₀, (∀ x, x ≠ x₀ → (1 / 10 : ℝ) * ∑ k, f k x₀ < (1 / 10 : ℝ) * ∑ k, f k x) ∧
+            clippedFlow c f x₀ = 0
+```
+
+### `sharpness_euclidean_poincare`
+
+Theorem 1(2) on Euclidean space, with a C¹ section return.
+
+```lean
+theorem sharpness_euclidean_poincare {d : ℕ} (hd : 3 ≤ d) {B c : ℝ} (hB : K < B)
+    (hc : 0 < c) :
+    ∃ (u : Fin 8 → EuclideanSpace ℝ (Fin d))
+      (A : Fin 8 → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)),
+      (∀ i, IsSelfAdjoint (A i) ∧
+        ∀ x, fderiv ℝ (_root_.gradient (quadraticLoss (u i) (A i))) x = A i) ∧
+      (∃ m > 0, ∀ i, StrongConvexOn univ m (quadraticLoss (u i) (A i))) ∧
+      (∀ i μ, Module.End.HasEigenvalue
+        (A i : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) μ → 0 < μ) ∧
+      (∀ i μ ν, Module.End.HasEigenvalue
+          (A i : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) μ →
+        Module.End.HasEigenvalue
+          (A i : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) ν → μ < B * ν) ∧
+      (∃ γ T, AttractingPeriodicOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T ∧
+        PaperOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T) ∧
+      ∃ x₀, (∀ x, x ≠ x₀ → (1 / 8 : ℝ) * ∑ i, quadraticLoss (u i) (A i) x₀ <
+          (1 / 8 : ℝ) * ∑ i, quadraticLoss (u i) (A i) x) ∧
+        clippedFlow c (fun i => quadraticLoss (u i) (A i)) x₀ = 0
+```
+
+### `mean_isotropy_euclidean_poincare`
+
+Theorem 1(3) on Euclidean space, with a C¹ section return.
+
+```lean
+theorem mean_isotropy_euclidean_poincare {d : ℕ} (hd : 3 ≤ d) {B c : ℝ} (hB : K < B)
+    (hc : 0 < c) :
+    ∃ (u : Fin 8 → EuclideanSpace ℝ (Fin d))
+      (A : Fin 8 → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)),
+      (∀ i, IsSelfAdjoint (A i) ∧
+        ∀ x, fderiv ℝ (_root_.gradient (quadraticLoss (u i) (A i))) x = A i) ∧
+      (∃ m > 0, ∀ i, StrongConvexOn univ m (quadraticLoss (u i) (A i))) ∧
+      (∀ i μ, Module.End.HasEigenvalue
+        (A i : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) μ → 0 < μ) ∧
+      (∀ i μ ν, Module.End.HasEigenvalue
+          (A i : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) μ →
+        Module.End.HasEigenvalue
+          (A i : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) ν → μ < B * ν) ∧
+      (∃ γ T, AttractingPeriodicOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T ∧
+        PaperOrbit (clippedFlow c fun i => quadraticLoss (u i) (A i)) γ T) ∧
+      (∃ x₀, (∀ x, x ≠ x₀ → (1 / 8 : ℝ) * ∑ i, quadraticLoss (u i) (A i) x₀ <
+          (1 / 8 : ℝ) * ∑ i, quadraticLoss (u i) (A i) x) ∧
+        clippedFlow c (fun i => quadraticLoss (u i) (A i)) x₀ = 0) ∧
+      ∃ l₀ : ℝ, ∀ l, l₀ < l →
+        ∃ Bbal : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d),
+        Bbal = balanceOp ((1 / 8 : ℝ) • ∑ i, A i) l ∧
+        ∃ (M : ℝ) (f : Fin 8 ⊕ Fin 2 → EuclideanSpace ℝ (Fin d) → ℝ),
+          f = Sum.elim (fun i => quadraticLoss (u i) (A i))
+            (fun j => quadraticLoss (![M, -M] j • EuclideanSpace.single ⟨2, by omega⟩ 1) Bbal) ∧
+          IsSelfAdjoint Bbal ∧
+          (∀ k x, fderiv ℝ (_root_.gradient (f k)) x = Sum.elim A (fun _ => Bbal) k) ∧
+          (∃ m > 0, ∀ k, StrongConvexOn univ m (f k)) ∧
+          (∀ μ, Module.End.HasEigenvalue
+            (Bbal : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) μ → 0 < μ) ∧
+          (∀ μ ν, Module.End.HasEigenvalue
+              (Bbal : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) μ →
+            Module.End.HasEigenvalue
+              (Bbal : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) ν →
+            μ < B * ν) ∧
+          (1 / 10 : ℝ) • (∑ i, A i + (2 : ℝ) • Bbal) =
+            l • ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin d)) ∧
+          (∃ γ T, AttractingPeriodicOrbit (clippedFlow c f) γ T ∧
+            PaperOrbit (clippedFlow c f) γ T) ∧
+          ∃ x₀, (∀ x, x ≠ x₀ → (1 / 10 : ℝ) * ∑ k, f k x₀ < (1 / 10 : ℝ) * ∑ k, f k x) ∧
+            clippedFlow c f x₀ = 0
+```
+
+## Adapted norm and contraction
+
+[Clipping.AdaptedNorm](Clipping/AdaptedNorm.lean)
+
+The argument uses Cayley–Hamilton for the real split polynomial of these returns. On adjoining a factor X − a, take N′(x) = ‖x‖ + N((D − aI)x)/(s − q) with max(q,|a|) < s < 1. The bounds on N imply positive definiteness and norm equivalence. Strict differentiability controls the nonlinear two-point remainder.
+
+```lean
+variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+structure EquivalentNorm (N : Y → ℝ) (M : ℝ) : Prop where
+  positive : 0 < M
+  lower (x : Y) : ‖x‖ ≤ N x
+  upper (x : Y) : N x ≤ M * ‖x‖
+  triangle (x y : Y) : N (x + y) ≤ N x + N y
+  scale (a : ℝ) (x : Y) : N (a • x) = |a| * N x
+```
+
+### `equivalent_zero`
+
+Homogeneity gives N(0) = 0.
+
+```lean
+theorem equivalent_zero {N : Y → ℝ} {M : ℝ} (h : EquivalentNorm N M) : N 0 = 0
+```
+
+```lean
+def ContractsKernel (D : Y →L[ℝ] Y) (p : ℝ[X]) : Prop :=
+  ∃ (N : Y → ℝ) (M q : ℝ), EquivalentNorm N M ∧ q ∈ Ioo (0 : ℝ) 1 ∧
+    ∀ x : Y, aeval (D : Module.End ℝ Y) p x = 0 → N (D x) ≤ q * N x
+```
+
+### `kernel_one`
+
+The constant polynomial 1 starts the induction with a zero kernel.
+
+```lean
+theorem kernel_one (D : Y →L[ℝ] Y) : ContractsKernel D 1
+```
+
+### `kernel_factor`
+
+Add one real root. The new norm controls the shear by measuring (D - aI)x in the previous norm. No diagonalizability or separation of roots is needed.
+
+```lean
+theorem kernel_factor {D : Y →L[ℝ] Y} {p : ℝ[X]} (hp : ContractsKernel D p)
+    {a : ℝ} (ha : |a| < 1) : ContractsKernel D (p * (X - C a))
+```
+
+### `adapted_norm`
+
+Cayley-Hamilton applied to the full transverse polynomial.
+
+```lean
+theorem adapted_norm [FiniteDimensional ℝ Y] (D : Y →L[ℝ] Y) {μ ν lam : ℝ} {n : ℕ}
+    (hμ : |μ| < 1) (hν : |ν| < 1) (hl : |lam| < 1)
+    (hc : (D : Module.End ℝ Y).charpoly = transversePoly μ ν lam n) :
+    ∃ (N : Y → ℝ) (M q : ℝ), EquivalentNorm N M ∧ q ∈ Ioo (0 : ℝ) 1 ∧
+      ∀ x, N (D x) ≤ q * N x
+```
+
+### `adapted_contraction`
+
+Strict differentiability transfers linear contraction to a two-point Lipschitz estimate on a neighbourhood.
+
+```lean
+theorem adapted_contraction {P : Y → Y} {a : Y} {D : Y →L[ℝ] Y}
+    (hd : HasStrictFDerivAt P D a) {N : Y → ℝ} {M q : ℝ} (hN : EquivalentNorm N M)
+    (hq : q ∈ Ioo (0 : ℝ) 1) (h : ∀ x, N (D x) ≤ q * N x) :
+    ∃ s ∈ Ioo (0 : ℝ) 1, ∃ U ∈ 𝓝 a, ∀ x ∈ U, ∀ y ∈ U, N (P x - P y) ≤ s * N (x - y)
+```
+
+## Geometric return times
+
+[Clipping.ReturnTimes](Clipping/ReturnTimes.lean)
+
+The first crossing may start off the section. The subsequent points iterate the actual section map. The errors in the flight times relative to T are summable. Their series gives a single phase correction with a geometric tail.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {p v : E} {T : ℝ} {Φ : ℝ → E → E} {τ : E → ℝ} {L : E → transverse v}
+```
+
+### `geometric_offset`
+
+A partial sum of the time errors has a geometric tail.
+
+```lean
+theorem geometric_offset {u : ℕ → ℝ} {b q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1)
+    (hu : ∀ i, |u i| ≤ b * q ^ i) :
+    Summable u ∧ ∀ n : ℕ,
+      |(∑' i, u i) - ∑ i ∈ Finset.range n, u i| ≤ b / (1 - q) * q ^ n
+```
+
+### `germ_bound`
+
+A C¹ germ is Lipschitz relative to its base point.
+
+```lean
+theorem germ_bound {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {f : E → Y} (hf : ContDiffAt ℝ 1 f p) :
+    ∃ B > 0, ∀ᶠ y in 𝓝 p, ‖f y - f p‖ ≤ B * ‖y - p‖
+```
+
+### `geometric_returns`
+
+Successive returns, beginning with the first crossing from y at time τ(y). Both the section displacements and the excess flight times decay geometrically.
+
+```lean
+theorem geometric_returns (h : SectionReturn Φ p v T τ L) (hT : 0 < T)
+    {N : transverse v → ℝ} {M q : ℝ} (hN : EquivalentNorm N M) (hq : q ∈ Ioo (0 : ℝ) 1)
+    {U : Set (transverse v)} (hU : U ∈ 𝓝 0)
+    (hP : ∀ x ∈ U, ∀ y ∈ U, N (poincareMap p L x - poincareMap p L y) ≤ q * N (x - y)) :
+    ∃ B > 0, ∀ᶠ y in 𝓝 p, T / 2 < τ y ∧ τ y < 2 * T ∧
+      ∀ n : ℕ, let x := (poincareMap p L)^[n] (L y)
+        ‖x‖ ≤ B * ‖y - p‖ * q ^ n ∧
+        |τ (p + (x : E)) - T| ≤ B * ‖y - p‖ * q ^ n ∧
+        T / 2 < τ (p + (x : E)) ∧
+        Φ (τ (p + (x : E))) (p + (x : E)) = p + (poincareMap p L x : E)
+```
+
+### `crossing_offsets`
+
+The actual crossing times differ from nT by a bounded offset converging geometrically to S. The first crossing has index zero.
+
+```lean
+theorem crossing_offsets (h : SectionReturn Φ p v T τ L) (hT : 0 < T)
+    (hadd : ∀ s t y, Φ (s + t) y = Φ s (Φ t y))
+    {N : transverse v → ℝ} {M q : ℝ} (hN : EquivalentNorm N M) (hq : q ∈ Ioo (0 : ℝ) 1)
+    {U : Set (transverse v)} (hU : U ∈ 𝓝 0)
+    (hP : ∀ x ∈ U, ∀ y ∈ U, N (poincareMap p L x - poincareMap p L y) ≤ q * N (x - y)) :
+    ∃ B > 0, ∀ᶠ y in 𝓝 p, ∃ S : ℝ, ∀ n : ℕ, ∃ t : ℝ,
+      ‖Φ t y - p‖ ≤ B * ‖y - p‖ * q ^ n ∧
+      |t - n * T - S| ≤ B * ‖y - p‖ * q ^ n ∧ |t - n * T| ≤ 4 * T
+```
+
+## Orbital stability and asymptotic phase
+
+[Clipping.AsymptoticPhase](Clipping/AsymptoticPhase.lean)
+
+Theorem 1(2) and (3). On a tube of positive radius, every solution δ admits one real shift S such that ‖δ(t) − γ(t − S)‖ ≤ C dist(δ(0), range γ) exp(−rt) for all t ≥ 0. The constants are uniform and existential. Comparison over bounded times and compactness of the orbit extend the section estimate to the tube.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {F : E → E} {γ : ℝ → E} {T : ℝ} {K : ℝ≥0} {Φ : ℝ → E → E}
+```
+
+### `geometric_clock`
+
+Convert geometric decay per turn to an exponential in physical time.
+
+```lean
+theorem geometric_clock {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) (hT : 0 < T) :
+    ∃ r > 0, ∀ t ≥ 0, ∃ n : ℕ, n * T ≤ t ∧ t < n * T + T ∧
+      q ^ n ≤ Real.exp (r * T) * Real.exp (-(r * t))
+```
+
+### `compare_crossing`
+
+Comparison from any crossing, forward or backward for a bounded time.
+
+```lean
+theorem compare_crossing (hK : LipschitzWith K F)
+    (hd : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t)
+    (hg : ∀ t, HasDerivAt γ (F (γ t)) t) {s t a H : ℝ} (y : E) (hw : |t - s| ≤ H) :
+    ‖Φ t y - γ (t - a)‖ ≤ ‖Φ s y - γ (s - a)‖ * Real.exp (K * H)
+```
+
+### `local_phase`
+
+Tracking at a single phase, locally at the base point of the section.
+
+```lean
+theorem local_phase (hK : LipschitzWith K F)
+    (hd : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t)
+    (ha : AttractingPeriodicOrbit F γ T) {b : ℝ} (hb : ∀ x, ‖F x‖ ≤ b)
+    {q B : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) (hB : 0 < B)
+    (ho : ∀ᶠ y in 𝓝 (γ 0), ∃ S : ℝ, ∀ n : ℕ, ∃ s : ℝ,
+      ‖Φ s y - γ 0‖ ≤ B * ‖y - γ 0‖ * q ^ n ∧
+      |s - n * T - S| ≤ B * ‖y - γ 0‖ * q ^ n ∧ |s - n * T| ≤ 4 * T) :
+    ∃ C > 0, ∃ r > 0, ∀ᶠ y in 𝓝 (γ 0), ∃ S : ℝ, ∀ t ≥ 0,
+      ‖Φ t y - γ (t - S)‖ ≤ C * ‖y - γ 0‖ * Real.exp (-(r * t))
+```
+
+```lean
+def OrbitalPhase (F : E → E) (γ : ℝ → E) : Prop :=
+  ∃ ρ > 0, ∃ C > 0, ∃ r > 0, ∀ δ : ℝ → E, (∀ t, HasDerivAt δ (F (δ t)) t) →
+    Metric.infDist (δ 0) (range γ) < ρ → ∃ S : ℝ, ∀ t ≥ 0,
+      ‖δ t - γ (t - S)‖ ≤ C * Metric.infDist (δ 0) (range γ) * Real.exp (-(r * t))
+variable [FiniteDimensional ℝ E]
+```
+
+### `tube_phase`
+
+Uniformize over the tube by going back at most one period from a closest point.
+
+```lean
+theorem tube_phase (hK : LipschitzWith K F)
+    (hd : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) (h0 : ∀ x, Φ 0 x = x)
+    (ha : AttractingPeriodicOrbit F γ T) {C r : ℝ} (hC : 0 < C) (hr : 0 < r)
+    (hl : ∀ᶠ y in 𝓝 (γ 0), ∃ S : ℝ, ∀ t ≥ 0,
+      ‖Φ t y - γ (t - S)‖ ≤ C * ‖y - γ 0‖ * Real.exp (-(r * t))) :
+    OrbitalPhase F γ
+```
+
+### `factored_phase`
+
+A real factored section spectrum in the open unit disc gives a single asymptotic phase with an exponential bound proportional to initial distance.
+
+```lean
+theorem factored_phase {μ ν lam : ℝ} {n : ℕ} (h : FactoredCycle F γ T μ ν lam n) :
+    OrbitalPhase F γ
+```
+
+### `paper_orbit_phase`
+
+Applies to the very orbit in each of the single-statement results.
+
+```lean
+theorem paper_orbit_phase (h : PaperOrbit F γ T) : OrbitalPhase F γ
+```
+
+### `phase_distance`
+
+Orbital stability in the distance-to-orbit formulation.
+
+```lean
+theorem phase_distance (h : OrbitalPhase F γ) :
+    ∃ ρ > 0, ∃ C > 0, ∃ r > 0, ∀ δ : ℝ → E, (∀ t, HasDerivAt δ (F (δ t)) t) →
+      Metric.infDist (δ 0) (range γ) < ρ → ∀ t ≥ 0,
+        Metric.infDist (δ t) (range γ) ≤ C * Metric.infDist (δ 0) (range γ) *
+          Real.exp (-(r * t))
+```
+
+## Expanded Floquet formulas
+
+[Clipping.ExpandedSpectrum](Clipping/ExpandedSpectrum.lean)
+
+Section 3.4. These consequences make the damping formula, the fundamental solution on every added direction, and the full multiplicities explicit. The field derivative formula holds in the strictly saturated region. The scalar algebra relating the two normalizations of σ holds even without saturation.
+
+### `eight_added_rate`
+
+The original samples appear without the common gradient scaling. At c = 1 this is the doubled-clock rate from Section 3.4.
+
+```lean
+theorem eight_added_rate {c : ℝ} (hc : 0 < c) (η : ℝ) (v : V ℝ) :
+    addedRate c (eightU c) (eightA c η) (fun _ => 2 * c) v =
+      (c / 8) * ∑ i : Fin 8, (length3 (sampleGrad η (frameIndex i) (ofLp v)))⁻¹
+```
+
+### `added_variation`
+
+Scalar solution of the added block of the variational equation at every time.
+
+```lean
+theorem added_variation {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [NormedAddCommGroup Z] [InnerProductSpace ℝ Z]
+    [FiniteDimensional ℝ Z] {ι : Type*} [Fintype ι] {c : ℝ} (hc : 0 < c)
+    {u : ι → E} {A : ι → E →L[ℝ] E} (hA : ∀ i, IsSelfAdjoint (A i))
+    (κ : ι → ℝ) {γ : ℝ → E} (hg : Continuous γ)
+    (hs : ∀ t i, c < ‖u i + A i (γ t)‖) (z : Z) (t : ℝ) :
+    let F := clippedFlow c fun i => quadraticLoss (toLp 2 (u i, (0 : Z))) (blockOp (A i) (κ i))
+    let y := fun s => blockFactor (fun a => addedRate c u A κ (γ a)) s • toLp 2 ((0 : E), z)
+    y 0 = toLp 2 (0, z) ∧ HasDerivAt y (fderiv ℝ F (toLp 2 (γ t, 0)) (y t)) t
+```
+
+### `full_charpoly`
+
+Expanded time-T polynomial for every flow and every time-T derivative at the chosen base point. Repeated transverse factors are allowed.
+
+```lean
+theorem full_charpoly {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] {F : E → E} {γ : ℝ → E} {T μ ν lam : ℝ}
+    (h : FactoredCycle F γ T μ ν lam (Module.finrank ℝ E - 3))
+    {Φ : ℝ → E → E} (h0 : ∀ x, Φ 0 x = x)
+    (hd : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t)
+    {D : E →L[ℝ] E} (hD : HasFDerivAt (Φ T) D (γ 0)) :
+    LinearMap.charpoly (D : E →ₗ[ℝ] E) =
+      (X - 1) * (X - C μ) * (X - C ν) * (X - C lam) ^ (Module.finrank ℝ E - 3)
+```
+
+## The reciprocal parameter
+
+[Clipping.ReciprocalField](Clipping/ReciprocalField.lean)
+
+Theorem 1(3), Section 3.4. In the eight-loss time variable, the ten-loss perturbation is F − (1/8) pairField. The actual field is 4/5 times this expression. Introduce u = k/M and normalize the pair at cap 1/2, using its cancellation at u = 0. Choosing k large gives a single regular ball in the product of the parameter and state spaces.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {F : E → E} {B : E →L[ℝ] E} {e : E} {c M R : ℝ}
+def perturbed (F : E → E) (c : ℝ) (B : E →L[ℝ] E) (e : E) (M : ℝ) (x : E) :=
+  F x - (1 / 8 : ℝ) • pairField c B e M x
+def reciprocalField (F : E → E) (c : ℝ) (B : E →L[ℝ] E) (e : E)
+    (k : ℝ) (w : ℝ × E) :=
+  F w.2 - (1 / 8 : ℝ) • ((2 * c) • pairField (1 / 2) B e 1 ((w.1 / k) • w.2))
+```
+
+### `reciprocal_zero`
+
+At parameter zero the normalized pair cancels and the field is F.
+
+```lean
+theorem reciprocal_zero (F : E → E) (c : ℝ) (B : E →L[ℝ] E) (e : E) (k : ℝ) (x : E) :
+    reciprocalField F c B e k (0, x) = F x
+```
+
+### `reciprocal_clip`
+
+For M > 2c and ‖g‖ > M/2, scaling the argument by 1/M and the cap to 1/2 gives exactly the prescribed clipped gradient after multiplication by 2c.
+
+```lean
+theorem reciprocal_clip (hc : 0 < c) (hM : 2 * c < M) {g : E} (hg : M / 2 < ‖g‖) :
+    (2 * c) • clip (1 / 2) (M⁻¹ • g) = clip c g
+```
+
+### `reciprocal_agrees`
+
+Exact agreement with finite M on a fixed ball for all sufficiently large M.
+
+```lean
+theorem reciprocal_agrees (F : E → E) (hc : 0 < c) (B : E →L[ℝ] E)
+    (he : ‖e‖ = 1) {k : ℝ} (hk : 0 < k) (R : ℝ) :
+    ∀ᶠ M : ℝ in atTop, ∀ x : E, ‖x‖ < R →
+      reciprocalField F c B e k (k / M, x) = perturbed F c B e M x
+```
+
+### `reciprocal_regular`
+
+Scaling k lets a single product ball contain the entire orbit at parameter zero.
+
+```lean
+theorem reciprocal_regular (hR : 0 < R) (hF : ContDiffOn ℝ 1 F (Metric.ball 0 R))
+    (c : ℝ) (B : E →L[ℝ] E) (he : ‖e‖ = 1) :
+    ∃ k > 0, ContDiffOn ℝ 1 (reciprocalField F c B e k) (Metric.ball 0 R)
+```
+
+### `perturbed_equation`
+
+The actual ten-loss field, with arbitrary original losses and a self-adjoint pair.
+
+```lean
+theorem perturbed_equation [CompleteSpace E] (f : Fin 8 → E → ℝ)
+    (c : ℝ) (hB : IsSelfAdjoint B) (e : E) (M : ℝ) (x : E) :
+    clippedFlow c (Sum.elim f (fun j => quadraticLoss (![M, -M] j • e) B)) x =
+      (4 / 5 : ℝ) • perturbed (clippedFlow c f) c B e M x
+```
+
+## Joint dependence on the parameter
+
+[Clipping.ParameterFlow](Clipping/ParameterFlow.lean)
+
+A cutoff of the localized vector field gives a jointly C¹ flow on the product space with u constant. The cutoff agrees on a common neighbourhood of the limiting orbit segment for all times in [0,T+1]. The global C¹ witness ψ represents the prescribed dynamics only in the stated local region.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    {F : E → E} {γ : ℝ → E} {T : ℝ}
+```
+
+### `frozen_flow`
+
+Integrate a cutoff field with the parameter as a stationary coordinate. Only the values on the smaller ball enter the resulting local statement.
+
+```lean
+theorem frozen_flow {G : ℝ × E → E} {r R : ℝ} (hr : r < R)
+    (hs : ContDiffOn ℝ 1 G (Metric.ball 0 R))
+    (hb : ∀ t, ‖γ t‖ ≤ r) (hg : ∀ t, HasDerivAt γ (G (0, γ t)) t) (T : ℝ) :
+    ∃ ψ : ℝ → ℝ × E → E, ContDiff ℝ 1 (fun q : ℝ × ℝ × E => ψ q.1 q.2) ∧
+      (∀ w, ψ 0 w = w.2) ∧ (∀ t, ψ t (0, γ 0) = γ t) ∧
+      ∀ᶠ w in 𝓝 ((0 : ℝ), γ 0), ∀ t ∈ Icc 0 T,
+        ‖ψ t w‖ < R ∧ HasDerivAt (fun s => ψ s w) (G (w.1, ψ t w)) t
+```
+
+### `smooth_shooting`
+
+Smooth dependence near the entire limiting orbit segment. For all sufficiently large M this same C¹ function solves the finite-M equation on a fixed time interval.
+
+```lean
+theorem smooth_shooting {c : ℝ} (hc : 0 < c) (B : E →L[ℝ] E) {e : E} (he : ‖e‖ = 1)
+    {r R : ℝ} (hr : r < R) (hs : ContDiffOn ℝ 1 F (Metric.ball 0 R))
+    (hb : ∀ t, ‖γ t‖ ≤ r) (hg : ∀ t, HasDerivAt γ (F (γ t)) t) (T : ℝ) :
+    ∃ k > 0, ∃ ψ : ℝ → ℝ × E → E, ContDiff ℝ 1 (fun q : ℝ × ℝ × E => ψ q.1 q.2) ∧
+      (∀ w, ψ 0 w = w.2) ∧ (∀ t, ψ t (0, γ 0) = γ t) ∧
+      (∀ᶠ x in 𝓝 (γ 0), ∀ t ∈ Icc 0 (T + 1),
+        HasDerivAt (fun s => ψ s (0, x)) (F (ψ t (0, x))) t) ∧
+      ∃ U ∈ 𝓝 (γ 0), ∀ᶠ M : ℝ in atTop, ∀ x ∈ U, ∀ t ∈ Icc 0 (T + 1),
+        HasDerivAt (fun s => ψ s (k / M, x))
+          (perturbed F c B e M (ψ t (k / M, x))) t
+```
+
+## Uniform convergence and the fixed point equation
+
+[Clipping.SectionFamily](Clipping/SectionFamily.lean)
+
+The Fréchet derivatives below are spatial derivatives of the maps on a fixed section. Joint C¹ regularity gives uniform convergence of the values and the derivatives on a smaller closed ball. The absence of the eigenvalue 1 gives the inverse required for the implicit function theorem applied to P(u,x) − x. A single adapted norm gives a contraction on a product neighbourhood, so the continued fixed points attract nearby iterates.
+
+```lean
+variable {Y Z : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+```
+
+### `slice_derivative`
+
+Partial derivative in the section variable.
+
+```lean
+theorem slice_derivative {f : ℝ × Y → Z} {u : ℝ} {x : Y}
+    (hf : ContDiffAt ℝ 1 f (u, x)) :
+    fderiv ℝ (fun y => f (u, y)) x =
+      fderiv ℝ f (u, x) ∘L ContinuousLinearMap.inr ℝ ℝ Y
+```
+
+### `uniform_slice`
+
+Compactness turns joint continuity along a compact slice into uniform convergence.
+
+```lean
+theorem uniform_slice {g : ℝ × Y → Z} {S : Set Y} (hc : IsCompact S)
+    (hg : ∀ x ∈ S, ContinuousAt g (0, x)) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ u in 𝓝 (0 : ℝ), ∀ x ∈ S, ‖g (u, x) - g (0, x)‖ < ε
+```
+
+```lean
+variable [FiniteDimensional ℝ Y]
+```
+
+### `uniform_C1_slice`
+
+Uniform C¹ convergence on a fixed closed ball, with the actual spatial Fréchet derivatives.
+
+```lean
+theorem uniform_C1_slice {f : ℝ × Y → Z} (hf : ContDiffAt ℝ 1 f (0, 0)) :
+    ∃ r > 0, ∀ ε > 0, ∀ᶠ u in 𝓝 (0 : ℝ), ∀ x ∈ Metric.closedBall (0 : Y) r,
+      ‖f (u, x) - f (0, x)‖ < ε ∧
+      ‖fderiv ℝ (fun y => f (u, y)) x - fderiv ℝ (fun y => f (0, y)) x‖ < ε
+```
+
+### `section_residual_invertible`
+
+Invertibility of the spatial derivative of P minus the identity.
+
+```lean
+theorem section_residual_invertible {P : ℝ × Y → Y} (hp : ContDiffAt ℝ 1 P (0, 0))
+    (hne : ¬ Module.End.HasEigenvalue (fderiv ℝ (fun x => P (0, x)) 0 : Module.End ℝ Y) 1) :
+    (fderiv ℝ (fun q : ℝ × Y => P q - q.2) (0, 0) ∘L ContinuousLinearMap.inr ℝ ℝ Y).IsInvertible
+```
+
+### `section_fixed_branch`
+
+The second implicit function theorem, now on the section.
+
+```lean
+theorem section_fixed_branch {P : ℝ × Y → Y} (hp : ContDiffAt ℝ 1 P (0, 0))
+    (hp0 : P (0, 0) = 0)
+    (hne : ¬ Module.End.HasEigenvalue (fderiv ℝ (fun x => P (0, x)) 0 : Module.End ℝ Y) 1) :
+    ∃ w : ℝ → Y, w 0 = 0 ∧ ContDiffAt ℝ 1 w 0 ∧
+      (∀ᶠ u in 𝓝 (0 : ℝ), P (u, w u) = w u) ∧
+      ∀ᶠ q in 𝓝 ((0 : ℝ), (0 : Y)), P q = q.2 ↔ w q.1 = q.2
+```
+
+### `family_contraction`
+
+A common contraction estimate on a product neighbourhood. The parameter is held equal at the two points in the strict derivative estimate.
+
+```lean
+theorem family_contraction {P : ℝ × Y → Y} (hp : ContDiffAt ℝ 1 P (0, 0))
+    {N : Y → ℝ} {M q : ℝ} (hN : EquivalentNorm N M) (hq : q ∈ Ioo (0 : ℝ) 1)
+    (h : ∀ x, N (fderiv ℝ (fun y => P (0, y)) 0 x) ≤ q * N x) :
+    ∃ s ∈ Ioo (0 : ℝ) 1, ∃ U ∈ 𝓝 ((0 : ℝ), (0 : Y)),
+      ∀ u x y, (u, x) ∈ U → (u, y) ∈ U →
+        N (P (u, x) - P (u, y)) ≤ s * N (x - y)
+```
+
+### `contracting_iterates`
+
+Iteration at a fixed parameter stays in any prescribed neighbourhood of the fixed point for sufficiently close starts, with geometric convergence.
+
+```lean
+theorem contracting_iterates {P : Y → Y} {a : Y} (hp : P a = a)
+    {N : Y → ℝ} {M q : ℝ} (hN : EquivalentNorm N M) (hq : q ∈ Ioo (0 : ℝ) 1)
+    (h : ∀ᶠ x in 𝓝 a, N (P x - P a) ≤ q * N (x - a)) {U : Set Y} (hu : U ∈ 𝓝 a) :
+    ∀ᶠ x in 𝓝 a, ∀ n : ℕ, P^[n] x ∈ U ∧
+      ‖P^[n] x - a‖ ≤ M * ‖x - a‖ * q ^ n
+```
+
+### `attracting_branch`
+
+A C¹ local family with the limiting characteristic polynomial has a locally unique attracting C¹ branch of fixed points.
+
+```lean
+theorem attracting_branch {P : ℝ × Y → Y} (hp : ContDiffAt ℝ 1 P (0, 0))
+    (h0 : P (0, 0) = 0) {μ ν lam : ℝ} {n : ℕ}
+    (hm : μ ∈ Ioo (0 : ℝ) 1) (hn : ν ∈ Ioo (0 : ℝ) 1) (hl : lam ∈ Ioo (0 : ℝ) 1)
+    (hc : LinearMap.charpoly (fderiv ℝ (fun x => P (0, x)) 0 : Module.End ℝ Y) =
+      transversePoly μ ν lam n) :
+    ∃ w : ℝ → Y, w 0 = 0 ∧ ContDiffAt ℝ 1 w 0 ∧
+      (∀ᶠ q in 𝓝 ((0 : ℝ), (0 : Y)), P q = q.2 ↔ w q.1 = q.2) ∧
+      ∃ A > 0, ∃ q ∈ Ioo (0 : ℝ) 1, ∀ᶠ u in 𝓝 (0 : ℝ), P (u, w u) = w u ∧
+        ∀ U ∈ 𝓝 (w u), ∀ᶠ x in 𝓝 (w u), ∀ n : ℕ,
+          let z := (fun y => P (u, y))^[n] x
+          z ∈ U ∧ ‖z - w u‖ ≤ A * ‖x - w u‖ * q ^ n
+```
+
+## Returns on a common section
+
+[Clipping.MovingSection](Clipping/MovingSection.lean)
+
+The section remains perpendicular to the original field at p = γ(0). The return of the limiting flow agrees as a germ with the previously constructed Poincaré map. The derivative and its characteristic polynomial therefore agree as well.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    {F : E → E} {γ : ℝ → E} {T : ℝ} {K : ℝ≥0} {Φ : ℝ → E → E}
+```
+
+### `segment_agrees`
+
+A solution on a compact forward time interval agrees with the global flow.
+
+```lean
+theorem segment_agrees (hl : LipschitzWith K F)
+    (hd : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) (h0 : ∀ x, Φ 0 x = x)
+    {δ : ℝ → E} (hδ : ∀ t ∈ Icc 0 T, HasDerivAt δ (F (δ t)) t) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    δ t = Φ t (δ 0)
+```
+
+### `moving_section`
+
+A common local time branch and section map for the entire smooth family.
+
+```lean
+theorem moving_section (hl : LipschitzWith K F)
+    (hd : ∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) (h0 : ∀ x, Φ 0 x = x)
+    (ha : AttractingPeriodicOrbit F γ T)
+    {τ : E → ℝ} {L : E → transverse (F (γ 0))}
+    (hs : SectionReturn Φ (γ 0) (F (γ 0)) T τ L)
+    {ψ : ℝ → ℝ × E → E} (hc : ContDiff ℝ 1 (fun q : ℝ × ℝ × E => ψ q.1 q.2))
+    (hψ : ∀ w, ψ 0 w = w.2) (hb : ∀ t, ψ t (0, γ 0) = γ t)
+    (hg : ∀ᶠ x in 𝓝 (γ 0), ∀ t ∈ Icc 0 (T + 1),
+      HasDerivAt (fun s => ψ s (0, x)) (F (ψ t (0, x))) t) :
+    ∃ (θ : ℝ × transverse (F (γ 0)) → ℝ) (P : ℝ × transverse (F (γ 0)) → transverse (F (γ 0))),
+      θ (0, 0) = T ∧ P (0, 0) = 0 ∧ ContDiffAt ℝ 1 θ (0, 0) ∧ ContDiffAt ℝ 1 P (0, 0) ∧
+      (∀ᶠ q in 𝓝 ((0 : ℝ), (0 : transverse (F (γ 0)))),
+        ψ (θ q) (q.1, γ 0 + (q.2 : E)) = γ 0 + (P q : E)) ∧
+      (∀ᶠ q in 𝓝 (((0 : ℝ), (0 : transverse (F (γ 0)))), T),
+        ψ q.2 (q.1.1, γ 0 + (q.1.2 : E)) ∈ sectionThrough (γ 0) (F (γ 0)) ↔ θ q.1 = q.2) ∧
+      (fun z => P (0, z)) =ᶠ[𝓝 0] poincareMap (γ 0) L
+```
+
+## Persistence by the implicit function theorem
+
+[Clipping.Persistence](Clipping/Persistence.lean)
+
+The branch argument starts with the original eight-loss orbit. `PersistentSection` records dependence of the localized flow and the section returns, uniform C¹ convergence as M → ∞, a C¹ branch in k/M and geometric attraction of the fixed points. The flow is in the original clock, so the physical return time is 5θ/4. The hypotheses allow an arbitrary fixed self-adjoint pair. Positivity, conditioning and mean isotropy are supplied in `balanced_branch`.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    {F : E → E} {γ : ℝ → E} {T : ℝ}
+structure PersistentSection (F : E → E) (G : ℝ → E → E) (γ : ℝ → E) (T k : ℝ)
+    (ψ : ℝ → ℝ × E → E) (θ : ℝ × transverse (F (γ 0)) → ℝ)
+    (P : ℝ × transverse (F (γ 0)) → transverse (F (γ 0)))
+    (w : ℝ → transverse (F (γ 0))) : Prop where
+  scale : 0 < k
+  smooth : ContDiff ℝ 1 (fun q : ℝ × ℝ × E => ψ q.1 q.2)
+  start : ∀ a, ψ 0 a = a.2
+  base : ∀ t, ψ t (0, γ 0) = γ t
+  limitFlow : ∀ᶠ x in 𝓝 (γ 0), ∀ t ∈ Icc 0 (T + 1),
+    HasDerivAt (fun s => ψ s (0, x)) (F (ψ t (0, x))) t
+  finiteFlow : ∃ U ∈ 𝓝 (γ 0), ∀ᶠ M : ℝ in atTop, ∀ x ∈ U, ∀ t ∈ Icc 0 (T + 1),
+    HasDerivAt (fun s => ψ s (k / M, x)) ((5 / 4 : ℝ) • G M (ψ t (k / M, x))) t
+  time : θ (0, 0) = T
+  timeC1 : ContDiffAt ℝ 1 θ (0, 0)
+  returnC1 : ContDiffAt ℝ 1 P (0, 0)
+  returnEq : ∀ᶠ q in 𝓝 ((0 : ℝ), (0 : transverse (F (γ 0)))),
+    ψ (θ q) (q.1, γ 0 + (q.2 : E)) = γ 0 + (P q : E)
+  uniqueTime : ∀ᶠ q in 𝓝 (((0 : ℝ), (0 : transverse (F (γ 0)))), T),
+    ψ q.2 (q.1.1, γ 0 + (q.1.2 : E)) ∈ sectionThrough (γ 0) (F (γ 0)) ↔ θ q.1 = q.2
+  limitReturn : ∃ (Φ : ℝ → E → E) (τ : E → ℝ) (L : E → transverse (F (γ 0))),
+    (∀ x, Φ 0 x = x) ∧ (∀ t x, HasDerivAt (fun s => Φ s x) (F (Φ t x)) t) ∧
+    SectionReturn Φ (γ 0) (F (γ 0)) T τ L ∧
+    (fun z => P (0, z)) =ᶠ[𝓝 0] poincareMap (γ 0) L
+  convergence : ∃ r > 0, ∀ ε > 0, ∀ᶠ M : ℝ in atTop,
+    ∀ x ∈ Metric.closedBall (0 : transverse (F (γ 0))) r,
+      ‖P (k / M, x) - P (0, x)‖ < ε ∧
+      ‖fderiv ℝ (fun y => P (k / M, y)) x - fderiv ℝ (fun y => P (0, y)) x‖ < ε
+  origin : w 0 = 0
+  branch : ContDiffAt ℝ 1 w 0
+  uniqueFixed : ∀ᶠ q in 𝓝 ((0 : ℝ), (0 : transverse (F (γ 0)))), P q = q.2 ↔ w q.1 = q.2
+  attraction : ∃ A > 0, ∃ q ∈ Ioo (0 : ℝ) 1, ∀ᶠ M : ℝ in atTop,
+    P (k / M, w (k / M)) = w (k / M) ∧
+    ∀ U ∈ 𝓝 (w (k / M)), ∀ᶠ x in 𝓝 (w (k / M)), ∀ n : ℕ,
+      let z := (fun y => P (k / M, y))^[n] x
+      z ∈ U ∧ ‖z - w (k / M)‖ ≤ A * ‖x - w (k / M)‖ * q ^ n
+```
+
+### `pair_persistence`
+
+All sufficiently large finite M, in the chosen dimension, for a fixed original orbit and any fixed self-adjoint pair. No direct construction of a ten-loss orbit is used in this argument.
+
+```lean
+theorem pair_persistence {c : ℝ} (hc : 0 < c) {B : E →L[ℝ] E} (hB : IsSelfAdjoint B)
+    {e : E} (he : ‖e‖ = 1) {f : Fin 8 → E → ℝ}
+    (h : PaperOrbit (clippedFlow c f) γ T) :
+    ∃ k ψ θ P w, PersistentSection (clippedFlow c f)
+      (fun M => clippedFlow c (Sum.elim f (fun j => quadraticLoss (![M, -M] j • e) B)))
+      γ T k ψ θ P w
+```
+
+## Physical periods and convergence
+
+[Clipping.PersistentOrbit](Clipping/PersistentOrbit.lean)
+
+The continued fixed points give genuine nonconstant periodic trajectories for all sufficiently large finite M. Their starting points converge to γ(0) and their physical return times to 5T/4. Nonconstancy follows by comparison at the limiting half-period. This argument proves a period and attraction on the common section. Minimal periods, the explicit three types of multipliers and the phase estimate in the single statements come from the direct construction. No identification of these two choices of orbit is needed.
+
+```lean
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    {F : E → E} {G : ℝ → E → E} {γ : ℝ → E} {T k : ℝ}
+    {ψ : ℝ → ℝ × E → E} {θ : ℝ × transverse (F (γ 0)) → ℝ}
+    {P : ℝ × transverse (F (γ 0)) → transverse (F (γ 0))}
+    {w : ℝ → transverse (F (γ 0))}
+```
+
+### `pair_flow_lipschitz`
+
+Lipschitz fields of the actual ten quadratic losses, at every M.
+
+```lean
+theorem pair_flow_lipschitz {c : ℝ} (hc : 0 < c) (u : Fin 8 → E)
+    {A : Fin 8 → E →L[ℝ] E} (hA : ∀ i, IsSelfAdjoint (A i))
+    {B : E →L[ℝ] E} (hB : IsSelfAdjoint B) (e : E) (M : ℝ) :
+    ∃ K, LipschitzWith K (clippedFlow c (Sum.elim (fun i => quadraticLoss (u i) (A i))
+      (fun j => quadraticLoss (![M, -M] j • e) B)))
+```
+
+### `periodic_segment`
+
+A fixed point of a normalized return is periodic in the actual clock.
+
+```lean
+theorem periodic_segment {H : E → E} {K : ℝ≥0} (hl : LipschitzWith K H)
+    {δ : ℝ → E} (hd : ∀ t ∈ Icc 0 T, HasDerivAt δ ((5 / 4 : ℝ) • H (δ t)) t)
+    {s : ℝ} (hs : s ∈ Icc 0 T) (he : δ s = δ 0)
+    {t : ℝ} (ht : t ∈ Icc 0 T) (hne : δ t ≠ δ 0) :
+    ∃ β : ℝ → E, β 0 = δ 0 ∧ (∀ t, HasDerivAt β (H (β t)) t) ∧
+      Function.Periodic β (5 / 4 * s) ∧ β (5 / 4 * t) ≠ β 0
+```
+
+### `branch_limit`
+
+Initial points and physical return times converge.
+
+```lean
+theorem branch_limit (h : PersistentSection F G γ T k ψ θ P w) :
+    Tendsto (fun M => γ 0 + (w (k / M) : E)) atTop (𝓝 (γ 0)) ∧
+    Tendsto (fun M => 5 / 4 * θ (k / M, w (k / M))) atTop (𝓝 (5 / 4 * T))
+```
+
+### `persistent_orbit`
+
+Nonconstant periodic solutions obtained from the implicit branch, independently of the shifted polar equation. The displayed time is a period.
+
+```lean
+theorem persistent_orbit (h : PersistentSection F G γ T k ψ θ P w)
+    (ha : AttractingPeriodicOrbit F γ T) (hl : ∀ M, ∃ K, LipschitzWith K (G M)) :
+    ∀ᶠ M : ℝ in atTop, 0 < 5 / 4 * θ (k / M, w (k / M)) ∧
+      ∃ β : ℝ → E, β 0 = γ 0 + (w (k / M) : E) ∧
+        (∀ t, HasDerivAt β (G M (β t)) t) ∧
+        Function.Periodic β (5 / 4 * θ (k / M, w (k / M))) ∧ β (5 / 4 * (T / 2)) ≠ β 0
+```
+
+## Application to the balanced pair
+
+[Clipping.BalancedBranch](Clipping/BalancedBranch.lean)
+
+Theorem 1(3), Section 3.4. Use `exists_model_isometry` in any dimension d ≥ 3, or `exists_euclidean_isometry` to place the pair on the third axis. The threshold on l uses the same bounds as the direct proof. Choose one original eight-loss orbit before l and M. For every l above the threshold, the losses have the prescribed mean Hessian and a balancing pair with condition numbers below B, with the C¹ return family and nonconstant periodic solutions for every sufficiently large M. The large-M statement is qualitative. The separate direct proof retains its explicit `tenThreshold`.
+
+```lean
+variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
+```
+
+### `finite_return_regular`
+
+At every sufficiently large M the reciprocal family is a C¹ family in M itself near the section. The time formula uses the physical ten-loss clock.
+
+```lean
+theorem finite_return_regular {F : E → E} {G : ℝ → E → E} {γ : ℝ → E} {T k : ℝ}
+    {ψ : ℝ → ℝ × E → E} {θ : ℝ × transverse (F (γ 0)) → ℝ}
+    {P : ℝ × transverse (F (γ 0)) → transverse (F (γ 0))}
+    {w : ℝ → transverse (F (γ 0))} (h : PersistentSection F G γ T k ψ θ P w) :
+    ∀ᶠ M : ℝ in atTop,
+      ContDiffAt ℝ 1 (fun q : ℝ × transverse (F (γ 0)) => P (k / q.1, q.2)) (M, w (k / M)) ∧
+      ContDiffAt ℝ 1 (fun q : ℝ × transverse (F (γ 0)) => 5 / 4 * θ (k / q.1, q.2))
+        (M, w (k / M)) ∧ ContDiffAt ℝ 1 (fun m => w (k / m)) M ∧
+      ∀ t x, ContDiffAt ℝ 1 (fun q : ℝ × ℝ × E =>
+        ψ (4 / 5 * q.2.1) (k / q.1, q.2.2)) (M, t, x)
+```
+
+### `balanced_branch`
+
+A fixed original orbit, and its persisting returns and physical periods for the balanced ten-loss family. The direction is the third axis in the model.
+
+```lean
+theorem balanced_branch (L : E ≃ₗᵢ[ℝ] WithLp 2 (V ℝ × Z)) {B c : ℝ}
+    (hB : K < B) (hc : 0 < c) :
+    let A := blockA L c (etaFor B)
+    let e := L.symm (toLp 2 (tenAxis, 0))
+    let f := fun i => quadraticLoss (blockU L c i) (A i)
+    ∃ γ T, PaperOrbit (clippedFlow c f) γ T ∧
+      ∀ l > 4 * (B * (2 * c * (a ^ 2 + 3)) - 2 * c) / (5 * (B - 1)),
+        let H := balanceOp ((1 / 8 : ℝ) • ∑ i, A i) l
+        let G := fun M => clippedFlow c (Sum.elim f (fun j => quadraticLoss (![M, -M] j • e) H))
+        IsSelfAdjoint H ∧
+        (∀ μ, Module.End.HasEigenvalue (H : E →ₗ[ℝ] E) μ → 0 < μ) ∧
+        (∀ μ ν, Module.End.HasEigenvalue (H : E →ₗ[ℝ] E) μ →
+          Module.End.HasEigenvalue (H : E →ₗ[ℝ] E) ν → μ < B * ν) ∧
+        (1 / 10 : ℝ) • (∑ i, A i + (2 : ℝ) • H) = l • ContinuousLinearMap.id ℝ E ∧
+        (∃ m > 0, ∀ b : E, StrongConvexOn univ m (quadraticLoss b H)) ∧
+        ∃ k ψ θ P w, PersistentSection (clippedFlow c f) G γ T k ψ θ P w ∧
+          ∀ᶠ M : ℝ in atTop, 0 < 5 / 4 * θ (k / M, w (k / M)) ∧
+            ∃ β : ℝ → E, β 0 = γ 0 + (w (k / M) : E) ∧
+              (∀ t, HasDerivAt β (G M (β t)) t) ∧
+              Function.Periodic β (5 / 4 * θ (k / M, w (k / M))) ∧ β (5 / 4 * (T / 2)) ≠ β 0
+```
+
+## Not formalized

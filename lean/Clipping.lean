@@ -21,3 +21,8 @@ public import Clipping.HyperbolicEight
 public import Clipping.HyperbolicTen
 public import Clipping.HyperbolicDim
 public import Clipping.HyperbolicDimTen
+public import Clipping.UnitAnnulus
+public import Clipping.PaperOrbit
+public import Clipping.AsymptoticPhase
+public import Clipping.ExpandedSpectrum
+public import Clipping.BalancedBranch
