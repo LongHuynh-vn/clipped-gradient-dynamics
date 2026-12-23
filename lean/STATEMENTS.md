@@ -69,7 +69,7 @@ All declarations are in the `Clipping` namespace. Each section shows the relevan
 
 [Clipping.Threshold](Clipping/Threshold.lean)
 
-The constant `K` here always denotes K∗ = 5+4√2. The paper’s sample condition number is k = M/m. In particular `K` is never a variable global bound. Decimal literals in real expressions are exact rationals.
+In this section, the constant `K` always denotes K∗ = 5+4√2. The paper’s sample condition number is k = M/m. In particular `K` is never a variable global bound here (later sections reuse `K` as a local Lipschitz constant where bound in a header). Decimal literals in real expressions are exact rationals.
 
 ```lean
 def K : ℝ := 5 + 4 * Real.sqrt 2
@@ -4279,7 +4279,7 @@ theorem near_of_close {η m M : ℝ} {x y : Coord} (hy2 : y 2 = 0) (hm : m ≤ l
 
 ### `orbit_near`
 
-**Theorem 1(2) and Section 3.3, Proposition 3 in three dimensions, at any cap c > 0.** The periodic orbit γ of `orbit_exists` (for the eight losses multiplied by 2c, and for the unscaled losses at cap c ≤ 1/2) lies strictly inside 𝒜η and has vertical multiplier exp(−c∫₀ᵀ λ(γ(t)) dt) in (0, exp(−4cT)] ⊂ (0, 1). Every solution of either flow starting in N stays in N, satisfies |x₃(t)| ≤ |x₃(0)|e^{−4ct}, and comes within (η log 5 + 2|x₃(0)|) exp(−η²ct/600) of the orbit at every time t ≥ 0. N contains every point within some distance ρ > 0 of the orbit (ρ is not explicit), so the orbit attracts a neighbourhood of itself in three dimensions. The statement is convergence to the orbit as a set; asymptotic phase is not addressed.
+**Theorem 1(2) and Section 3.3, Proposition 3 in three dimensions, at any cap c > 0.** The periodic orbit γ of `orbit_exists` (for the eight losses multiplied by 2c, and for the unscaled losses at cap c ≤ 1/2) lies strictly inside 𝒜η and has vertical multiplier exp(−c∫₀ᵀ λ(γ(t)) dt) in (0, exp(−4cT)] ⊂ (0, 1). Every solution of either flow starting in N stays in N, satisfies |x₃(t)| ≤ |x₃(0)|e^{−4ct}, and comes within (η log 5 + 2|x₃(0)|) exp(−η²ct/600) of the orbit at every time t ≥ 0. N contains every point within some distance ρ > 0 of the orbit (ρ is not explicit), so the orbit attracts a neighbourhood of itself in three dimensions. The statement is convergence to the orbit as a set; asymptotic phase is not addressed here (see `paper_orbit_phase` below).
 
 ```lean
 theorem orbit_near {η c : ℝ} (hη : 0 < η) (hc : η ≤ cap) (hc0 : 0 < c) :
@@ -8756,3 +8756,5 @@ theorem balanced_branch (L : E ≃ₗᵢ[ℝ] WithLp 2 (V ℝ × Z)) {B c : ℝ}
 ```
 
 ## Not formalized
+
+All three parts of Theorem 1 (along with Lemma 2 and Proposition 3) are formalized above. Section 4 of the paper (Propositions 4, 5, 8, 9 and Corollaries 6, 7: circulation integrability for general curves, averaged speed decay, zero topological entropy, exclusion of finite-length loops, planar convergence, and leading asymptotics of the near-threshold cycle) is proved on paper and checked by independent scripts in `code/`, and is not part of the Lean development.
